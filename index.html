@@ -452,6 +452,42 @@
   .win-text { color: var(--green); text-shadow: 0 0 24px rgba(56, 242, 156, 0.5); }
   .lose-text { color: var(--red); text-shadow: 0 0 24px rgba(255, 51, 88, 0.5); }
 
+  /* Difficulty Selector & Badges */
+  .diff-wrap { margin: 0 auto 18px; max-width: 540px; }
+  .diff-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; color: var(--muted); margin-bottom: 7px; text-transform: uppercase;
+  }
+  .diff-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: rgba(255, 255, 255, 0.03); padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;
+  }
+  .diff-btn {
+    font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; padding: 8px 6px; border-radius: 6px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.14s;
+  }
+  .diff-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .diff-btn.active[data-diff="EASY"]   { color: #05140d; background: var(--green); border-color: var(--green); box-shadow: 0 0 14px rgba(56,242,156,0.4); }
+  .diff-btn.active[data-diff="NORMAL"] { color: #041219; background: var(--blue);  border-color: var(--blue);  box-shadow: 0 0 14px rgba(0,229,255,0.4); }
+  .diff-btn.active[data-diff="HARD"]   { color: #1a1004; background: var(--amber); border-color: var(--amber); box-shadow: 0 0 14px rgba(255,174,43,0.4); }
+  .diff-btn.active[data-diff="BRUTAL"] { color: #fff;    background: var(--red);   border-color: var(--red);   box-shadow: 0 0 16px rgba(255,51,88,0.5); }
+  .diff-desc {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #b8d3ea;
+    margin-top: 8px; min-height: 16px;
+  }
+  #diff-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
+    letter-spacing: 1px; margin-top: 2px; opacity: 0.9;
+  }
+  #end-diff-badge {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+    border: 1px solid currentColor; background: rgba(255,255,255,0.04);
+  }
+
   #pause-screen, #end-screen { display: none; }
   @media (max-width: 820px) {
     .grid-2 { grid-template-columns: 1fr; }
@@ -488,6 +524,7 @@
     <div class="panel" id="clock-card">
       <div id="timer-val">05:00</div>
       <div id="ring-val">HOLD 02:30</div>
+      <div id="diff-pill">NORMAL</div>
     </div>
 
     <div class="panel faction-card red">
@@ -637,6 +674,17 @@
       </div>
     </div>
 
+    <div class="diff-wrap">
+      <div class="diff-label">Difficulty</div>
+      <div class="diff-bar">
+        <button class="diff-btn" data-diff="EASY">EASY</button>
+        <button class="diff-btn active" data-diff="NORMAL">NORMAL</button>
+        <button class="diff-btn" data-diff="HARD">HARD</button>
+        <button class="diff-btn" data-diff="BRUTAL">BRUTAL</button>
+      </div>
+      <div class="diff-desc" id="diff-desc-start"></div>
+    </div>
+
     <button class="btn" id="btn-start">PLAY MATCH</button>
   </div>
 </div>
@@ -654,6 +702,7 @@
 <!-- End Screen -->
 <div id="end-screen" class="overlay">
   <div class="modal">
+    <div id="end-diff-badge">NORMAL</div>
     <h1 id="end-title" class="logo win-text">VICTORY</h1>
     <div id="end-reason" class="tagline">All rival bases destroyed</div>
     <div class="end-grid">
@@ -661,6 +710,15 @@
       <div class="end-cell"><div class="n" id="stat-kills">9</div><div class="l">Eliminations</div></div>
       <div class="end-cell"><div class="n" id="stat-cores">6/6</div><div class="l">Enemy Cores</div></div>
       <div class="end-cell"><div class="n" id="stat-speed">118</div><div class="l">Top km/h</div></div>
+    </div>
+    <div class="diff-wrap" style="margin-bottom:16px">
+      <div class="diff-bar">
+        <button class="diff-btn" data-diff="EASY">EASY</button>
+        <button class="diff-btn active" data-diff="NORMAL">NORMAL</button>
+        <button class="diff-btn" data-diff="HARD">HARD</button>
+        <button class="diff-btn" data-diff="BRUTAL">BRUTAL</button>
+      </div>
+      <div class="diff-desc" id="diff-desc-end"></div>
     </div>
     <button class="btn" id="btn-replay">PLAY AGAIN</button>
   </div>
@@ -1065,6 +1123,83 @@
 
   const SQUAD_ORDERS = ['DEFEND', 'ATTACK_RED', 'ATTACK_AMBER'];
 
+  // 4-Tier Difficulty Configuration
+  const DIFFICULTIES = {
+    EASY: {
+      label: 'EASY', color: '#38f29c',
+      desc: 'Relaxed pace · Free starter tank · 150 cr · Bots do not lead shots',
+      aimLead: 0.0, spread: 1.55,
+      enemyDmgMult: 1.0, enemyRateMult: 1.0,
+      turretDmg: 11, turretCd: 0.95,
+      blueBots: 5, enemyBots: 6,
+      raidBlueChance: 0.55, maxAITanks: 1, aiTankStartCd: 20, aiTankRespawnCd: 36,
+      enemyReinforcements: 8, enemyRespawnCd: 19, blueRespawnCd: 15,
+      enemyCoreHp: 280, enemyBotHpMult: 1.0, aiTankHp: 260,
+      startCredits: 150, freeStarterTank: true, prismHeal: 30
+    },
+    NORMAL: {
+      label: 'NORMAL', color: '#00e5ff',
+      desc: 'Balanced challenge · Bots lead shots · 100 cr · Active raids on Blue Base',
+      aimLead: 0.55, spread: 1.05,
+      enemyDmgMult: 1.25, enemyRateMult: 1.15,
+      turretDmg: 15, turretCd: 0.8,
+      blueBots: 4, enemyBots: 7,
+      raidBlueChance: 0.68, maxAITanks: 1, aiTankStartCd: 14, aiTankRespawnCd: 28,
+      enemyReinforcements: 12, enemyRespawnCd: 15, blueRespawnCd: 18,
+      enemyCoreHp: 340, enemyBotHpMult: 1.15, aiTankHp: 300,
+      startCredits: 100, freeStarterTank: true, prismHeal: 25
+    },
+    HARD: {
+      label: 'HARD', color: '#ffae2b',
+      desc: 'Sharp aim leading · No free tank · 75 cr · Double enemy AI tanks & heavy raids',
+      aimLead: 0.8, spread: 0.65,
+      enemyDmgMult: 1.5, enemyRateMult: 1.3,
+      turretDmg: 19, turretCd: 0.65,
+      blueBots: 4, enemyBots: 8,
+      raidBlueChance: 0.78, maxAITanks: 2, aiTankStartCd: 10, aiTankRespawnCd: 22,
+      enemyReinforcements: 16, enemyRespawnCd: 12, blueRespawnCd: 21,
+      enemyCoreHp: 400, enemyBotHpMult: 1.3, aiTankHp: 350,
+      startCredits: 75, freeStarterTank: false, prismHeal: 20
+    },
+    BRUTAL: {
+      label: 'BRUTAL', color: '#ff3358',
+      desc: 'Pinpoint lead fire · No free tank · 50 cr · Relentless multi-wave assaults',
+      aimLead: 0.95, spread: 0.35,
+      enemyDmgMult: 1.8, enemyRateMult: 1.45,
+      turretDmg: 24, turretCd: 0.55,
+      blueBots: 3, enemyBots: 9,
+      raidBlueChance: 0.85, maxAITanks: 2, aiTankStartCd: 7, aiTankRespawnCd: 17,
+      enemyReinforcements: 24, enemyRespawnCd: 9.5, blueRespawnCd: 25,
+      enemyCoreHp: 460, enemyBotHpMult: 1.45, aiTankHp: 400,
+      startCredits: 50, freeStarterTank: false, prismHeal: 15
+    }
+  };
+
+  let currentDiffKey = 'NORMAL';
+  try {
+    const savedDiff = localStorage.getItem('jetbreach_diff');
+    if (savedDiff && DIFFICULTIES[savedDiff]) currentDiffKey = savedDiff;
+  } catch (_) {}
+  function getDiff() { return DIFFICULTIES[currentDiffKey]; }
+  function setDifficulty(key) {
+    if (!DIFFICULTIES[key]) return;
+    currentDiffKey = key;
+    try { localStorage.setItem('jetbreach_diff', key); } catch (_) {}
+    syncDifficultyUI();
+  }
+  function syncDifficultyUI() {
+    const d = getDiff();
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.diff === currentDiffKey);
+    });
+    const ds = document.getElementById('diff-desc-start');
+    const de = document.getElementById('diff-desc-end');
+    if (ds) ds.textContent = d.desc;
+    if (de) de.textContent = d.desc;
+    const pill = document.getElementById('diff-pill');
+    if (pill) { pill.textContent = d.label; pill.style.color = d.color; }
+  }
+
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
@@ -1277,13 +1412,14 @@
     const mesh = createHoverTankMesh(TEAM_COLORS[team]);
     mesh.position.set(x, y + 0.6, z);
     worldGroup.add(mesh);
+    const hp = getDiff().aiTankHp;
     aiTanks.push({
       team, mesh,
       pos: new THREE.Vector3(x, y + 0.6, z),
       vel: new THREE.Vector3(),
       yaw: Math.atan2(-x, -z),
-      hp: 260, maxHp: 260,
-      fireCd: 1.4,
+      hp, maxHp: hp,
+      fireCd: 1.2,
       patrolTarget: new THREE.Vector3(0, 0, 0),
       radius: 2.6, alive: true
     });
@@ -1650,7 +1786,8 @@
     g.position.set(x, y, z);
     worldGroup.add(g);
 
-    const maxHp = isHeavy ? 135 : (role === 'DEFENDER' ? 110 : 88);
+    const baseHp = isHeavy ? 135 : (role === 'DEFENDER' ? 110 : 88);
+    const maxHp = Math.round(team === 'BLUE' ? baseHp : baseHp * getDiff().enemyBotHpMult);
     bots.push({
       team, role, mesh: g,
       rig: { legL, legR, armL, armR, flames, stride: Math.random() * 6 },
@@ -1796,14 +1933,16 @@
 
   function initMatch() {
     clearWorld();
+    const diff = getDiff();
+    syncDifficultyUI();
     matchTime = 0;
     stormAnnounced = false;
     zone.radius = ZONE_START_RADIUS;
     squadOrder = 'DEFEND';
     screenShake = 0; hitmarkerTimer = 0; dmgFlashTimer = 0; dmgArcTimer = 0; baseAlertTimer = 0;
-    respawnTimers = { BLUE: 16, RED: 18, AMBER: 18 };
-    reinforcements = { RED: 8, AMBER: 8 };
-    aiTankTimers = { RED: 18, AMBER: 24 };
+    respawnTimers = { BLUE: diff.blueRespawnCd, RED: diff.enemyRespawnCd, AMBER: diff.enemyRespawnCd };
+    reinforcements = { RED: diff.enemyReinforcements, AMBER: diff.enemyReinforcements };
+    aiTankTimers = { RED: diff.aiTankStartCd, AMBER: diff.aiTankStartCd + 5 };
 
     const startX = 0, startZ = 92;
     player = {
@@ -1816,7 +1955,7 @@
       onGround: true, skiing: false, jetting: false,
       hp: 100, maxHp: 100, // Clean 100 HP!
       energy: 100, maxEnergy: 100, energyDelay: 0,
-      credits: 150,
+      credits: diff.startCredits,
       cls: 'TROOPER',
       ownedClasses: { TROOPER: true, SNIPER: false, ENGINEER: false, HEAVY: false },
       fireCd: 0, boostCd: 0,
@@ -1830,19 +1969,20 @@
     createStructure({ id: 'blue-bar', team: 'BLUE', role: 'BARRACKS', name: 'Blue Barracks',      cx:   0, cz: 146, doorFacing: 'NORTH', maxHp: 300 });
     createTurret('BLUE', -22, 102);
     createTurret('BLUE',  22, 102);
-    spawnVehicle('TANK', 24, 110, TEAM_COLORS.BLUE); // Starter Blue Tank
+    if (diff.freeStarterTank) spawnVehicle('TANK', 24, 110, TEAM_COLORS.BLUE);
 
     // --- RED BASE (North-West: -106, -64) — 3 Enterable Buildings ---
-    createStructure({ id: 'red-pwr', team: 'RED', role: 'POWER',    name: 'Red Power Station', cx: -124, cz: -72, doorFacing: 'EAST',  maxHp: 280 });
-    createStructure({ id: 'red-war', team: 'RED', role: 'WAR',      name: 'Red War Factory',   cx:  -92, cz: -84, doorFacing: 'SOUTH', maxHp: 300 });
-    createStructure({ id: 'red-bar', team: 'RED', role: 'BARRACKS', name: 'Red Barracks',      cx:  -90, cz: -46, doorFacing: 'SOUTH', maxHp: 280 });
+    const eHp = diff.enemyCoreHp;
+    createStructure({ id: 'red-pwr', team: 'RED', role: 'POWER',    name: 'Red Power Station', cx: -124, cz: -72, doorFacing: 'EAST',  maxHp: eHp });
+    createStructure({ id: 'red-war', team: 'RED', role: 'WAR',      name: 'Red War Factory',   cx:  -92, cz: -84, doorFacing: 'SOUTH', maxHp: eHp + 20 });
+    createStructure({ id: 'red-bar', team: 'RED', role: 'BARRACKS', name: 'Red Barracks',      cx:  -90, cz: -46, doorFacing: 'SOUTH', maxHp: eHp });
     createTurret('RED', -82, -26);
     createTurret('RED', -66, -64);
 
     // --- AMBER BASE (North-East: +106, -64) — 3 Enterable Buildings ---
-    createStructure({ id: 'amber-pwr', team: 'AMBER', role: 'POWER',    name: 'Amber Power Station', cx: 124, cz: -72, doorFacing: 'WEST',  maxHp: 280 });
-    createStructure({ id: 'amber-war', team: 'AMBER', role: 'WAR',      name: 'Amber War Factory',   cx:  92, cz: -84, doorFacing: 'SOUTH', maxHp: 300 });
-    createStructure({ id: 'amber-bar', team: 'AMBER', role: 'BARRACKS', name: 'Amber Barracks',      cx:  90, cz: -46, doorFacing: 'SOUTH', maxHp: 280 });
+    createStructure({ id: 'amber-pwr', team: 'AMBER', role: 'POWER',    name: 'Amber Power Station', cx: 124, cz: -72, doorFacing: 'WEST',  maxHp: eHp });
+    createStructure({ id: 'amber-war', team: 'AMBER', role: 'WAR',      name: 'Amber War Factory',   cx:  92, cz: -84, doorFacing: 'SOUTH', maxHp: eHp + 20 });
+    createStructure({ id: 'amber-bar', team: 'AMBER', role: 'BARRACKS', name: 'Amber Barracks',      cx:  90, cz: -46, doorFacing: 'SOUTH', maxHp: eHp });
     createTurret('AMBER', 82, -26);
     createTurret('AMBER', 66, -64);
 
@@ -1856,34 +1996,32 @@
     ];
     for (const [px, pz] of prisms) spawnCreditOctahedron(px, getSurfaceHeight(px, pz) + 2.1, pz, 50, true);
 
-    // --- 5 BLUE ALLIES (Varied classes) ---
-    createBot('BLUE', -16, 98, 'DEFENDER');
-    createBot('BLUE',  16, 98, 'SNIPER');
-    createBot('BLUE', -20, 74, 'HEAVY');
-    createBot('BLUE',   8, 70, 'RAIDER');
-    createBot('BLUE',  22, 74, 'TROOPER');
+    // --- BLUE ALLIES (scaled by difficulty) ---
+    const blueSpawns = [
+      [-16, 98, 'DEFENDER'], [16, 98, 'SNIPER'], [-20, 74, 'HEAVY'], [8, 70, 'RAIDER'], [22, 74, 'TROOPER']
+    ];
+    for (let i = 0; i < diff.blueBots; i++) {
+      const [bx, bz, role] = blueSpawns[i];
+      createBot('BLUE', bx, bz, role);
+    }
 
-    // --- 6 RED UNITS (Mix of Raiders, Heavy, Sniper, Troopers) ---
-    createBot('RED', -78, -22, 'RAIDER');
-    createBot('RED', -58, -14, 'RAIDER');
-    createBot('RED', -66, -42, 'HEAVY');
-    createBot('RED', -48, -56, 'SNIPER');
-    createBot('RED', -40, -16, 'TROOPER');
-    createBot('RED', -98, -32, 'TROOPER');
-
-    // --- 6 AMBER UNITS (Mix of Raiders, Heavy, Sniper, Troopers) ---
-    createBot('AMBER', 78, -22, 'RAIDER');
-    createBot('AMBER', 58, -14, 'RAIDER');
-    createBot('AMBER', 66, -42, 'HEAVY');
-    createBot('AMBER', 48, -56, 'SNIPER');
-    createBot('AMBER', 40, -16, 'TROOPER');
-    createBot('AMBER', 98, -32, 'TROOPER');
+    // --- RED & AMBER UNITS (scaled by difficulty) ---
+    const enemyRoster = [
+      [-78, -22, 'RAIDER'], [-58, -14, 'RAIDER'], [-66, -42, 'HEAVY'],
+      [-48, -56, 'SNIPER'], [-40, -16, 'TROOPER'], [-98, -32, 'TROOPER'],
+      [-72, -6, 'RAIDER'],  [-54, -36, 'HEAVY'],  [-34, -44, 'SNIPER']
+    ];
+    for (let i = 0; i < diff.enemyBots; i++) {
+      const [rx, rz, role] = enemyRoster[i];
+      createBot('RED', rx, rz, role);
+      createBot('AMBER', -rx, rz, role);
+    }
 
     buildWaypoints();
     updateViewmodelStyle();
     updateHUD();
     document.getElementById('feed').innerHTML = '';
-    addFeed('Match live — press [Q] to direct your Blue squad.', 'blue');
+    addFeed(`${diff.label} mode — press [Q] to direct your Blue squad.`, 'blue');
   }
 
   // =========================================================================
@@ -2679,26 +2817,35 @@
       if (squadOrder === 'ATTACK_RED') candidates = candidates.filter(s => s.team === 'RED');
       else if (squadOrder === 'ATTACK_AMBER') candidates = candidates.filter(s => s.team === 'AMBER');
     } else {
-      // Enemy Raiders intentionally pressure BLUE Base ~55% of the time so defense truly matters!
       const blueTargets = candidates.filter(s => s.team === 'BLUE');
-      if (blueTargets.length > 0 && Math.random() < 0.55) candidates = blueTargets;
+      if (blueTargets.length > 0 && Math.random() < getDiff().raidBlueChance) candidates = blueTargets;
     }
     if (candidates.length === 0) return null;
-    // Prefer Power Station first, otherwise random
     const pwr = candidates.find(s => s.role === 'POWER');
     return (pwr && Math.random() < 0.55) ? pwr : candidates[Math.floor(Math.random() * candidates.length)];
   }
 
+  function computeLeadPoint(origin, targetPos, targetVel, projSpeed, leadFactor) {
+    const out = targetPos.clone();
+    if (targetVel && leadFactor > 0 && projSpeed > 1) {
+      const tFlight = Math.min(1.1, origin.distanceTo(targetPos) / projSpeed);
+      out.addScaledVector(targetVel, tFlight * leadFactor);
+    }
+    return out;
+  }
+
   function updateBots(dt) {
+    const diff = getDiff();
+
     // 1. Barracks Reinforcements for all 3 factions
     for (const team of ['BLUE', 'RED', 'AMBER']) {
       if (!hasStructure(team, 'BARRACKS')) continue;
-      const cap = team === 'BLUE' ? 5 : 6;
+      const cap = team === 'BLUE' ? diff.blueBots : diff.enemyBots;
       const alive = bots.filter(b => b.team === team && b.alive).length;
       if (alive < cap && (team === 'BLUE' || reinforcements[team] > 0)) {
         respawnTimers[team] -= dt;
         if (respawnTimers[team] <= 0) {
-          respawnTimers[team] = team === 'BLUE' ? 16 : 19;
+          respawnTimers[team] = team === 'BLUE' ? diff.blueRespawnCd : diff.enemyRespawnCd;
           if (team !== 'BLUE') reinforcements[team]--;
           const bar = structures.find(s => s.team === team && s.role === 'BARRACKS' && s.alive);
           const roles = ['RAIDER', 'HEAVY', 'SNIPER', 'TROOPER'];
@@ -2709,14 +2856,14 @@
       }
     }
 
-    // 2. Enemy War Factories deploy AI Hover-Tanks (max 1 active per enemy faction)
+    // 2. Enemy War Factories deploy AI Hover-Tanks (up to diff.maxAITanks per enemy faction)
     for (const team of ['RED', 'AMBER']) {
       if (!hasStructure(team, 'WAR')) continue;
-      const hasTank = aiTanks.some(t => t.team === team && t.alive);
-      if (!hasTank) {
+      const activeTanks = aiTanks.filter(t => t.team === team && t.alive).length;
+      if (activeTanks < diff.maxAITanks) {
         aiTankTimers[team] -= dt;
         if (aiTankTimers[team] <= 0) {
-          aiTankTimers[team] = 36;
+          aiTankTimers[team] = diff.aiTankRespawnCd;
           const fac = structures.find(s => s.team === team && s.role === 'WAR' && s.alive);
           spawnAITank(team, fac.doorOutside.x, fac.doorOutside.z);
           addFeed(`${team} War Factory deployed an AI Hover-Tank!`, team === 'RED' ? 'red' : 'amber');
@@ -2724,7 +2871,7 @@
       }
     }
 
-    // 3. Update AI Bots (with Doorway-Aware Base Raiding + Squad Orders!)
+    // 3. Update AI Bots (Doorway-Aware Base Raiding + Scaled Target Leading)
     for (const b of bots) {
       if (!b.alive) continue;
 
@@ -2738,9 +2885,8 @@
         }
       }
 
-      // Determine whether this bot is actively raiding a base structure
       const isBlueAttacking = b.team === 'BLUE' && squadOrder !== 'DEFEND' && b.role !== 'DEFENDER';
-      const isEnemyRaider = b.team !== 'BLUE' && (b.role === 'RAIDER' || b.role === 'HEAVY');
+      const isEnemyRaider = b.team !== 'BLUE' && (b.role === 'RAIDER' || b.role === 'HEAVY' || (currentDiffKey === 'BRUTAL' && b.role === 'TROOPER'));
       let raidStruct = null;
       if (isBlueAttacking || isEnemyRaider) {
         raidStruct = structures.find(s => s.id === b.raidTargetId && s.alive);
@@ -2750,54 +2896,55 @@
         }
       }
 
-      // Look for nearby hostile units (bots, AI tanks, player, turrets)
-      let unitTarget = null, unitDist = Infinity;
+      // Look for nearby hostile units (track velocity too so bots lead moving targets!)
+      let unitTarget = null, unitVel = null, unitDist = Infinity;
       const eyeOrigin = b.pos.clone().add(new THREE.Vector3(0, 2.2, 0));
 
       if (b.team !== 'BLUE') {
         const dp = b.pos.distanceTo(player.pos);
-        if (dp < (b.role === 'SNIPER' ? 115 : 78)) {
+        if (dp < (b.role === 'SNIPER' ? 128 : 86)) {
           unitDist = dp;
           unitTarget = player.pos.clone().add(new THREE.Vector3(0, 1.3, 0));
+          unitVel = player.vel;
         }
       }
       for (const other of bots) {
         if (!other.alive || other.team === b.team) continue;
         const d = b.pos.distanceTo(other.pos);
-        const cap = b.role === 'SNIPER' ? 115 : 76;
-        if (d < cap && d < unitDist) { unitDist = d; unitTarget = other.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); }
+        const cap = b.role === 'SNIPER' ? 120 : 78;
+        if (d < cap && d < unitDist) {
+          unitDist = d; unitTarget = other.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); unitVel = other.vel;
+        }
       }
       for (const at of aiTanks) {
         if (!at.alive || at.team === b.team) continue;
         const d = b.pos.distanceTo(at.pos);
-        if (d < 80 && d < unitDist) { unitDist = d; unitTarget = at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)); }
+        if (d < 84 && d < unitDist) {
+          unitDist = d; unitTarget = at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)); unitVel = at.vel;
+        }
       }
-      // Also shoot enemy turrets blocking approach
       for (const t of turrets) {
         if (!t.alive || t.team === b.team) continue;
         const d = b.pos.distanceTo(t.pos);
-        if (d < 52 && d < unitDist) { unitDist = d; unitTarget = t.pos.clone(); }
+        if (d < 54 && d < unitDist) { unitDist = d; unitTarget = t.pos.clone(); unitVel = null; }
       }
 
-      // Priority: RUN_TO_ZONE > close combat OR doorway-breach raid > patrol/defend
       const moveDir = new THREE.Vector3();
-      let aimTarget = null;
+      let aimTarget = null, aimVel = null;
       let wantShoot = false;
-      let speed = b.role === 'RAIDER' ? 18.0 : (b.role === 'HEAVY' ? 13.0 : 15.8);
+      let speed = b.role === 'RAIDER' ? 18.2 : (b.role === 'HEAVY' ? 13.2 : 16.0);
+      if (b.team !== 'BLUE' && (currentDiffKey === 'HARD' || currentDiffKey === 'BRUTAL')) speed *= 1.08;
 
       if (distCenter > zone.radius - 10) {
         b.state = 'RUN_TO_ZONE';
         moveDir.set(-b.pos.x, 0, -b.pos.z).normalize();
         speed *= 1.2;
       } else if (raidStruct && (!unitTarget || unitDist > 34)) {
-        // DOORWAY-AWARE BASE RAIDING!
         const distToCore = b.pos.distanceTo(raidStruct.pos);
         const canSeeCore = distToCore < 22 && hasClearLine(eyeOrigin, raidStruct.pos);
         if (canSeeCore) {
           b.state = 'RAID_SHOOT';
-          aimTarget = raidStruct.pos;
-          wantShoot = true;
-          // Hold inside doorway & strafe slightly
+          aimTarget = raidStruct.pos; aimVel = null; wantShoot = true;
           const toIn = raidStruct.doorInside.clone().sub(b.pos); toIn.y = 0;
           if (toIn.length() > 3.5) moveDir.copy(toIn.normalize());
         } else {
@@ -2808,8 +2955,8 @@
           aimTarget = wp;
         }
       } else if (unitTarget) {
-        aimTarget = unitTarget;
-        const shootRange = b.role === 'SNIPER' ? 105 : 64;
+        aimTarget = unitTarget; aimVel = unitVel;
+        const shootRange = b.role === 'SNIPER' ? 115 : 68;
         if (unitDist < shootRange && hasClearLine(eyeOrigin, unitTarget)) {
           b.state = 'STRAFE_SHOOT';
           wantShoot = true;
@@ -2818,7 +2965,7 @@
           const fwd = new THREE.Vector3(unitTarget.x - b.pos.x, 0, unitTarget.z - b.pos.z).normalize();
           const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
           moveDir.addScaledVector(right, b.strafeDir);
-          const idealD = b.role === 'SNIPER' ? 58 : 26;
+          const idealD = b.role === 'SNIPER' ? 60 : 26;
           if (unitDist > idealD + 10) moveDir.addScaledVector(fwd, 0.6);
           else if (unitDist < idealD - 10) moveDir.addScaledVector(fwd, -0.5);
           moveDir.normalize();
@@ -2844,7 +2991,6 @@
         speed *= 0.85;
       }
 
-      // Terrain & jet-hop physics
       b.jumpCd -= dt;
       const gY = getSurfaceHeight(b.pos.x, b.pos.z);
       if (b.pos.y <= gY + 0.15) {
@@ -2865,74 +3011,90 @@
       else if (moveDir.lengthSq() > 0.01) b.yaw = Math.atan2(-moveDir.x, -moveDir.z);
       b.mesh.position.copy(b.pos); b.mesh.rotation.y = b.yaw;
 
-      // Animate articulated legs, arms & jetpack flames!
       if (b.rig) {
         const hSpd = Math.hypot(b.vel.x, b.vel.z);
         const airborne = b.pos.y > gY + 0.35;
         if (airborne) {
-          b.rig.legL.rotation.x = -0.35;
-          b.rig.legR.rotation.x = 0.28;
+          b.rig.legL.rotation.x = -0.35; b.rig.legR.rotation.x = 0.28;
           for (const fl of b.rig.flames) fl.scale.y = 1.15 + Math.random() * 0.45;
         } else if (hSpd > 1.2) {
           b.rig.stride += dt * hSpd * 0.65;
           const sw = Math.sin(b.rig.stride) * 0.65;
-          b.rig.legL.rotation.x = sw;
-          b.rig.legR.rotation.x = -sw;
+          b.rig.legL.rotation.x = sw; b.rig.legR.rotation.x = -sw;
           b.rig.armL.rotation.x = 0.28 - sw * 0.35;
           for (const fl of b.rig.flames) fl.scale.y = 0.22;
         } else {
-          b.rig.legL.rotation.x *= 0.82;
-          b.rig.legR.rotation.x *= 0.82;
+          b.rig.legL.rotation.x *= 0.82; b.rig.legR.rotation.x *= 0.82;
           for (const fl of b.rig.flames) fl.scale.y = 0.15;
         }
       }
 
-      // Distinct weapon firing per bot class!
+      // Scaled difficulty weapons + target velocity leading!
       if (wantShoot && aimTarget) {
         b.fireCd -= dt;
         if (b.fireCd <= 0) {
-          const spread = b.state === 'RAID_SHOOT' ? 0.5 : (b.role === 'SNIPER' ? 1.0 : 1.55);
-          const aim = aimTarget.clone().add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * (spread * 0.4), (Math.random() - 0.5) * spread));
-          const dir = aim.sub(eyeOrigin).normalize();
+          const isEnemy = b.team !== 'BLUE';
+          const dmgMult = isEnemy ? diff.enemyDmgMult : 1.0;
+          const rateMult = isEnemy ? diff.enemyRateMult : 1.0;
+          const lead = isEnemy ? diff.aimLead : 0.45;
+          const baseSpread = isEnemy ? diff.spread : 1.1;
+          const spread = b.state === 'RAID_SHOOT' ? 0.35 : (b.role === 'SNIPER' ? baseSpread * 0.65 : baseSpread);
 
           if (b.role === 'HEAVY') {
-            b.fireCd = 1.25;
-            spawnProjectile(eyeOrigin, dir, 72, 24, 8.0, TEAM_COLORS[b.team], b.team, false, 'disc');
+            const pSpd = 78;
+            b.fireCd = 1.22 / rateMult;
+            const aim = computeLeadPoint(eyeOrigin, aimTarget, aimVel, pSpd, lead);
+            aim.add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * (spread * 0.4), (Math.random() - 0.5) * spread));
+            spawnProjectile(eyeOrigin, aim.sub(eyeOrigin).normalize(), pSpd, Math.round(22 * dmgMult), 8.2, TEAM_COLORS[b.team], b.team, false, 'disc');
           } else if (b.role === 'SNIPER') {
-            b.fireCd = 1.65;
-            const endPt = eyeOrigin.clone().addScaledVector(dir, Math.min(130, eyeOrigin.distanceTo(aimTarget) + 4));
-            spawnBeamTracer(eyeOrigin, endPt, TEAM_COLORS[b.team]);
-            spawnProjectile(eyeOrigin, dir, 175, 18, 0, TEAM_COLORS[b.team], b.team, false, 'rail');
+            const pSpd = 190;
+            b.fireCd = 1.6 / rateMult;
+            const aim = computeLeadPoint(eyeOrigin, aimTarget, aimVel, pSpd, lead);
+            aim.add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * (spread * 0.35), (Math.random() - 0.5) * spread));
+            const dir = aim.sub(eyeOrigin).normalize();
+            spawnBeamTracer(eyeOrigin, eyeOrigin.clone().addScaledVector(dir, Math.min(135, eyeOrigin.distanceTo(aimTarget) + 4)), TEAM_COLORS[b.team]);
+            spawnProjectile(eyeOrigin, dir, pSpd, Math.round(18 * dmgMult), 0, TEAM_COLORS[b.team], b.team, false, 'rail');
           } else {
-            b.fireCd = b.role === 'RAIDER' ? 0.55 : 0.72;
-            spawnProjectile(eyeOrigin, dir, 78, 10, 0, TEAM_COLORS[b.team], b.team, false, 'pulse');
+            const pSpd = 84;
+            b.fireCd = (b.role === 'RAIDER' ? 0.54 : 0.7) / rateMult;
+            const aim = computeLeadPoint(eyeOrigin, aimTarget, aimVel, pSpd, lead);
+            aim.add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * (spread * 0.4), (Math.random() - 0.5) * spread));
+            spawnProjectile(eyeOrigin, aim.sub(eyeOrigin).normalize(), pSpd, Math.round(10 * dmgMult), 0, TEAM_COLORS[b.team], b.team, false, 'pulse');
           }
         }
       }
     }
 
-    // 4. Update Enemy AI Hover-Tanks
+    // 4. Update Enemy AI Hover-Tanks (actively raid & bombard Blue Base + lead targets!)
     for (const at of aiTanks) {
       if (!at.alive) continue;
-      let target = null, bestD = 92;
+      let target = null, targetVel = null, bestD = 98;
       const dp = at.pos.distanceTo(player.pos);
-      if (dp < bestD) { bestD = dp; target = player.pos.clone().add(new THREE.Vector3(0, 1.3, 0)); }
+      if (dp < bestD) { bestD = dp; target = player.pos.clone().add(new THREE.Vector3(0, 1.3, 0)); targetVel = player.vel; }
       for (const b of bots) {
         if (!b.alive || b.team === at.team) continue;
         const d = at.pos.distanceTo(b.pos);
-        if (d < bestD) { bestD = d; target = b.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); }
+        if (d < bestD) { bestD = d; target = b.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); targetVel = b.vel; }
       }
       for (const t of turrets) {
         if (!t.alive || t.team === at.team) continue;
         const d = at.pos.distanceTo(t.pos);
-        if (d < bestD) { bestD = d; target = t.pos.clone(); }
+        if (d < bestD) { bestD = d; target = t.pos.clone(); targetVel = null; }
+      }
+      // Also bombard hostile base cores when lined up with doorways!
+      const muzzle = at.pos.clone().add(new THREE.Vector3(0, 2.2, 0));
+      for (const s of structures) {
+        if (!s.alive || s.team === at.team) continue;
+        const d = at.pos.distanceTo(s.pos);
+        if (d < 46 && hasClearLine(muzzle, s.pos)) {
+          bestD = d; target = s.pos.clone(); targetVel = null; break;
+        }
       }
 
-      // Drive toward Blue Base or central valley
       const toGoal = at.patrolTarget.clone().sub(at.pos); toGoal.y = 0;
-      if (toGoal.length() < 14) {
+      if (toGoal.length() < 12) {
         const blueUp = structures.filter(s => s.team === 'BLUE' && s.alive);
-        if (blueUp.length > 0 && Math.random() < 0.65) {
+        if (blueUp.length > 0 && Math.random() < diff.raidBlueChance) {
           const pick = blueUp[Math.floor(Math.random() * blueUp.length)];
           at.patrolTarget.set(pick.doorOutside.x, 0, pick.doorOutside.z);
         } else {
@@ -2940,8 +3102,9 @@
         }
       } else {
         const dir = toGoal.normalize();
-        at.vel.x += (dir.x * 16 - at.vel.x) * Math.min(1, dt * 4);
-        at.vel.z += (dir.z * 16 - at.vel.z) * Math.min(1, dt * 4);
+        const tankSpd = 16 + (diff.enemyRateMult - 1) * 12;
+        at.vel.x += (dir.x * tankSpd - at.vel.x) * Math.min(1, dt * 4);
+        at.vel.z += (dir.z * tankSpd - at.vel.z) * Math.min(1, dt * 4);
       }
       at.pos.addScaledVector(at.vel, dt);
       resolveWallCollisions(at.pos, at.vel, at.radius, 3.0);
@@ -2950,45 +3113,48 @@
       at.mesh.position.copy(at.pos); at.mesh.rotation.y = at.yaw;
 
       if (target) {
-        const toT = target.clone().sub(at.pos);
-        const aimYaw = Math.atan2(-toT.x, -toT.z);
-        if (at.mesh.userData.turret) at.mesh.userData.turret.rotation.y = aimYaw - at.yaw;
+        const aimPt = computeLeadPoint(muzzle, target, targetVel, 102, diff.aimLead);
+        const toT = aimPt.clone().sub(at.pos);
+        if (at.mesh.userData.turret) at.mesh.userData.turret.rotation.y = Math.atan2(-toT.x, -toT.z) - at.yaw;
         at.fireCd -= dt;
-        if (at.fireCd <= 0 && hasClearLine(at.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), target)) {
-          at.fireCd = 1.65;
-          const m = at.pos.clone().add(new THREE.Vector3(0, 2.2, 0));
-          spawnProjectile(m, target.clone().sub(m).normalize(), 96, 26, 7.5, TEAM_COLORS[at.team], at.team, false, 'tank');
+        if (at.fireCd <= 0 && hasClearLine(muzzle, target)) {
+          at.fireCd = 1.6 / diff.enemyRateMult;
+          spawnProjectile(muzzle, aimPt.sub(muzzle).normalize(), 102, Math.round(24 * diff.enemyDmgMult), 7.8, TEAM_COLORS[at.team], at.team, false, 'tank');
         }
       }
     }
   }
 
   function updateTurrets(dt) {
+    const diff = getDiff();
     for (const t of turrets) {
       if (!t.alive || !hasStructure(t.team, 'POWER')) continue;
-      let targetPos = null, bestD = 72;
+      let targetPos = null, targetVel = null, bestD = 76;
       if (t.team !== 'BLUE') {
         const dp = t.pos.distanceTo(player.pos);
-        if (dp < bestD) { bestD = dp; targetPos = player.pos.clone().add(new THREE.Vector3(0, 1.3, 0)); }
+        if (dp < bestD) { bestD = dp; targetPos = player.pos.clone().add(new THREE.Vector3(0, 1.3, 0)); targetVel = player.vel; }
       }
       for (const b of bots) {
         if (!b.alive || b.team === t.team) continue;
         const d = t.pos.distanceTo(b.pos);
-        if (d < bestD) { bestD = d; targetPos = b.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); }
+        if (d < bestD) { bestD = d; targetPos = b.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); targetVel = b.vel; }
       }
       for (const at of aiTanks) {
         if (!at.alive || at.team === t.team) continue;
         const d = t.pos.distanceTo(at.pos);
-        if (d < bestD) { bestD = d; targetPos = at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)); }
+        if (d < bestD) { bestD = d; targetPos = at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)); targetVel = at.vel; }
       }
       if (targetPos) {
-        const toT = targetPos.clone().sub(t.pos);
+        const isEnemy = t.team !== 'BLUE';
+        const lead = isEnemy ? diff.aimLead * 0.85 : 0.45;
+        const aimPt = computeLeadPoint(t.pos, targetPos, targetVel, 98, lead);
+        const toT = aimPt.clone().sub(t.pos);
         t.head.rotation.y = Math.atan2(-toT.x, -toT.z);
         t.fireCd -= dt;
         if (t.fireCd <= 0) {
-          t.fireCd = 0.95;
+          t.fireCd = isEnemy ? diff.turretCd : 0.9;
           const dir = toT.normalize();
-          spawnProjectile(t.pos.clone().addScaledVector(dir, 2.2), dir, 92, 11, 0, TEAM_COLORS[t.team], t.team, false, 'pulse');
+          spawnProjectile(t.pos.clone().addScaledVector(dir, 2.2), dir, 98, isEnemy ? diff.turretDmg : 12, 0, TEAM_COLORS[t.team], t.team, false, 'pulse');
         }
       } else {
         t.head.rotation.y += dt * 0.7;
@@ -3102,9 +3268,10 @@
       if (dist < 2.8) {
         player.credits += pk.value; sfx.credit();
         if (pk.isLootPrism) {
-          player.hp = Math.min(100, player.hp + 30);
+          const heal = getDiff().prismHeal;
+          player.hp = Math.min(100, player.hp + heal);
           player.energy = 100;
-          addFeed(`Loot Prism: +${pk.value} cr & +30 HP`, 'green');
+          addFeed(`Loot Prism: +${pk.value} cr & +${heal} HP`, 'green');
         }
         worldGroup.remove(pk.mesh); pickups.splice(i, 1);
       } else if (pk.life <= 0) {
@@ -3385,6 +3552,12 @@
     document.getElementById('waypoints').innerHTML = '';
     document.getElementById('storm-vignette').classList.remove('active');
 
+    const diff = getDiff();
+    const badge = document.getElementById('end-diff-badge');
+    badge.textContent = `${diff.label} DIFFICULTY`;
+    badge.style.color = diff.color;
+    syncDifficultyUI();
+
     const title = document.getElementById('end-title');
     title.textContent = won ? 'VICTORY' : 'DEFEAT';
     title.className = 'logo ' + (won ? 'win-text' : 'lose-text');
@@ -3397,6 +3570,11 @@
     document.getElementById('stat-speed').textContent = stats.topSpeed;
     document.getElementById('end-screen').style.display = 'flex';
   }
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+  });
+  syncDifficultyUI();
 
   document.getElementById('btn-start').addEventListener('click', startMatch);
   document.getElementById('btn-replay').addEventListener('click', startMatch);
