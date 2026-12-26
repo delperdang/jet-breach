@@ -1438,8 +1438,8 @@
     // Side armored hover nacelles + 4 glowing grav-repulsor hover pads
     const podGeo = new THREE.BoxGeometry(0.95, 0.82, 4.7);
     const finGeo = new THREE.BoxGeometry(0.28, 0.55, 4.2);
-    const padGeo = new THREE.CylinderGeometry(0.58, 0.72, 0.24, 8);
-    const padGlowGeo = new THREE.TorusGeometry(0.52, 0.08, 6, 10);
+    const padGeo = new THREE.CylinderGeometry(0.58, 0.72, 0.24, 14);
+    const padGlowGeo = new THREE.TorusGeometry(0.52, 0.08, 8, 16);
     for (const side of [-1, 1]) {
       const pod = new THREE.Mesh(podGeo, hullMat); pod.position.set(side * 2.15, 0.92, 0.05);
       const skirt = new THREE.Mesh(finGeo, armorMat); skirt.position.set(side * 2.58, 0.78, 0.05); skirt.rotation.z = side * -0.25;
@@ -1454,25 +1454,24 @@
 
     // Rear engine vents & thruster nozzles
     const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.55, 0.9), armorMat); rearDeck.position.set(0, 1.25, 2.55);
-    const thrGeo = new THREE.CylinderGeometry(0.32, 0.46, 0.7, 8); thrGeo.rotateX(Math.PI / 2);
+    const thrGeo = new THREE.CylinderGeometry(0.32, 0.46, 0.7, 14); thrGeo.rotateX(Math.PI / 2);
     const thrL = new THREE.Mesh(thrGeo, trimMat); thrL.position.set(-0.85, 1.12, 2.95);
     const thrR = new THREE.Mesh(thrGeo, trimMat); thrR.position.set( 0.85, 1.12, 2.95);
     root.add(rearDeck, thrL, thrR);
 
-    // Sculpted hexagonal rotating turret + twin fluted plasma cannons
+    // Sculpted 10-sided rotating turret + twin fluted plasma cannons
     const turret = new THREE.Group();
     turret.position.set(0, 1.95, 0.2);
-    const turBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.58, 0.85, 6), hullMat);
-    turBase.rotation.y = Math.PI / 6;
+    const turBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.58, 0.85, 10), hullMat);
     const turRear = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 1.1), armorMat); turRear.position.set(0, 0.08, 1.15);
-    const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.34, 8), armorMat); cupola.position.set(-0.35, 0.55, 0.25);
-    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.4, 5), trimMat); antenna.position.set(0.65, 1.0, 0.9);
+    const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.34, 14), armorMat); cupola.position.set(-0.35, 0.55, 0.25);
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.4, 8), trimMat); antenna.position.set(0.65, 1.0, 0.9);
     const mantlet = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 0.75), armorMat); mantlet.position.set(0, 0.04, -1.25);
     turret.add(turBase, turRear, cupola, antenna, mantlet);
 
-    const barrelGeo = new THREE.CylinderGeometry(0.14, 0.19, 3.1, 8); barrelGeo.rotateX(Math.PI / 2);
+    const barrelGeo = new THREE.CylinderGeometry(0.14, 0.19, 3.1, 14); barrelGeo.rotateX(Math.PI / 2);
     const shroudGeo = new THREE.BoxGeometry(0.36, 0.32, 1.25);
-    const muzzleGeo = new THREE.CylinderGeometry(0.21, 0.18, 0.42, 8); muzzleGeo.rotateX(Math.PI / 2);
+    const muzzleGeo = new THREE.CylinderGeometry(0.21, 0.18, 0.42, 14); muzzleGeo.rotateX(Math.PI / 2);
     for (const bx of [-0.42, 0.42]) {
       const bar = new THREE.Mesh(barrelGeo, hullMat); bar.position.set(bx, 0.05, -2.55);
       const shr = new THREE.Mesh(shroudGeo, armorMat); shr.position.set(bx, 0.05, -1.75);
@@ -1480,7 +1479,10 @@
       turret.add(bar, shr, muz);
     }
 
-    root.add(turret);
+    // Subtle ground contact shadow disc
+    const shd = new THREE.Mesh(new THREE.CircleGeometry(3.1, 18), new THREE.MeshBasicMaterial({ color: 0x02040a, transparent: true, opacity: 0.45 }));
+    shd.rotation.x = -Math.PI / 2; shd.position.y = -0.35;
+    root.add(turret, shd);
     root.userData.turret = turret;
     return root;
   }
@@ -1492,15 +1494,15 @@
     const trimMat  = new THREE.MeshBasicMaterial({ color: accentColor });
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x0088cc, emissiveIntensity: 0.55, flatShading: true, roughness: 0.15, metalness: 0.85 });
 
-    // Multi-section faceted fuselage
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4.4, 6), hullMat);
+    // Multi-section high-definition faceted fuselage
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4.4, 12), hullMat);
     nose.rotation.x = -Math.PI / 2; nose.scale.set(1.15, 1.0, 0.68); nose.position.set(0, 1.38, -3.6);
-    const midHull = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 0.92, 4.8, 6), hullMat);
+    const midHull = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 0.92, 4.8, 12), hullMat);
     midHull.rotation.x = Math.PI / 2; midHull.scale.set(1.25, 1.0, 0.62); midHull.position.set(0, 1.4, 0.45);
     const spine = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 3.6), armorMat); spine.position.set(0, 1.88, 1.05);
 
-    // Sculpted faceted canopy bubble
-    const canopy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.88, 1), glassMat);
+    // Smooth faceted canopy bubble
+    const canopy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.88, 2), glassMat);
     canopy.scale.set(0.68, 0.5, 1.55); canopy.position.set(0, 1.92, -0.95);
     const canopyRim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, 2.3), trimMat); canopyRim.position.set(0, 1.72, -0.95);
     root.add(nose, midHull, spine, canopy, canopyRim);
@@ -1597,59 +1599,128 @@
     const colorHex = TEAM_COLORS[team];
     const group = new THREE.Group();
 
-    const wallTone = team === 'BLUE' ? 0x111f38 : (team === 'RED' ? 0x241322 : 0x241d12);
-    const wallMat = new THREE.MeshStandardMaterial({ color: wallTone, flatShading: true, roughness: 0.65, metalness: 0.35 });
+    const wallTone = team === 'BLUE' ? 0x132440 : (team === 'RED' ? 0x291426 : 0x292012);
+    const baseWallMat = new THREE.MeshStandardMaterial({ color: wallTone, flatShading: true, roughness: 0.6, metalness: 0.38 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x0b1222, flatShading: true, roughness: 0.52, metalness: 0.48 });
     const trimMat = new THREE.MeshBasicMaterial({ color: colorHex });
-    const coreMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.88, flatShading: true });
+    const coreMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.9, flatShading: true });
 
-    const addWall = (lx, ly, lz, sx, sy, sz) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), wallMat);
-      m.position.set(cx + lx, baseY + ly, cz + lz);
-      group.add(m);
-      wallAABBs.push({
+    // Interior armored floor slab + glowing containment ring so exposed cores pop visually
+    const floorPlate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.8, 0.28, D - 0.8), accentMat);
+    floorPlate.position.set(cx, baseY + 0.14, cz);
+    const floorRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.75, 24), trimMat);
+    floorRing.rotation.x = -Math.PI / 2; floorRing.position.set(cx, baseY + 0.31, cz);
+    group.add(floorPlate, floorRing);
+
+    const createdPanels = [];
+    const addDestructiblePanel = (label, lx, ly, lz, sx, sy, sz, isRoof = false) => {
+      const pMat = new THREE.MeshStandardMaterial({
+        color: wallTone, emissive: 0x000000, emissiveIntensity: 0,
+        flatShading: true, roughness: 0.58, metalness: 0.4
+      });
+      const pGroup = new THREE.Group();
+      pGroup.position.set(cx + lx, baseY + ly, cz + lz);
+
+      // Main armored slab
+      const mainBox = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), pMat);
+      pGroup.add(mainBox);
+
+      // Higher-poly visual detail: recessed plating, vertical support ribs & neon conduit strip
+      if (!isRoof) {
+        const alongX = sx >= sz;
+        const span = alongX ? sx : sz;
+        const ribCount = span > 10 ? 3 : 1;
+        for (let r = 0; r < ribCount; r++) {
+          const offset = ribCount === 1 ? 0 : ((r / (ribCount - 1)) - 0.5) * (span - 3.6);
+          const ribGeo = alongX ? new THREE.BoxGeometry(0.65, sy - 0.4, sz + 0.38) : new THREE.BoxGeometry(sx + 0.38, sy - 0.4, 0.65);
+          const rib = new THREE.Mesh(ribGeo, accentMat);
+          if (alongX) rib.position.x = offset; else rib.position.z = offset;
+          pGroup.add(rib);
+        }
+        const bandGeo = alongX ? new THREE.BoxGeometry(sx - 0.6, 0.32, sz + 0.24) : new THREE.BoxGeometry(sx + 0.24, 0.32, sz - 0.6);
+        const band = new THREE.Mesh(bandGeo, trimMat);
+        band.position.y = sy * 0.24;
+        pGroup.add(band);
+      } else {
+        // Armored roof skylight frame + corner vents
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(sx - 2.6, 0.45, sz - 2.6), accentMat);
+        cap.position.y = sy * 0.5 + 0.15;
+        pGroup.add(cap);
+      }
+      group.add(pGroup);
+
+      // Low ragged rubble sill revealed once this panel is blown open!
+      let rubble = null;
+      if (!isRoof) {
+        rubble = new THREE.Group();
+        rubble.position.set(cx + lx, baseY, cz + lz);
+        const sillH = 0.65;
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.94, sillH, sz * 1.05), accentMat);
+        sill.position.y = sillH * 0.5;
+        rubble.add(sill);
+        const stubCount = Math.max(2, Math.floor(Math.max(sx, sz) / 4.5));
+        const alongX = sx >= sz;
+        for (let k = 0; k < stubCount; k++) {
+          const t = ((k + 0.5) / stubCount - 0.5) * (Math.max(sx, sz) - 2.0);
+          const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62, 0), accentMat);
+          chunk.scale.set(1.1, 0.7 + (k % 2) * 0.45, 1.0);
+          chunk.position.set(alongX ? t : (k % 2 ? 0.2 : -0.2), 0.75, alongX ? (k % 2 ? 0.2 : -0.2) : t);
+          rubble.add(chunk);
+        }
+        rubble.visible = false;
+        group.add(rubble);
+      }
+
+      const panelHp = isRoof ? 220 : (Math.max(sx, sz) > 10 ? 185 : 150);
+      const panel = {
         minX: cx + lx - sx / 2, maxX: cx + lx + sx / 2,
         minY: baseY + ly - sy / 2, maxY: baseY + ly + sy / 2,
-        minZ: cz + lz - sz / 2, maxZ: cz + lz + sz / 2
-      });
+        minZ: cz + lz - sz / 2, maxZ: cz + lz + sz / 2,
+        center: new THREE.Vector3(cx + lx, baseY + ly, cz + lz),
+        mesh: pGroup, mat: pMat, rubble, baseColor: wallTone,
+        team, structId: id, structName: name, label, isRoof,
+        hp: panelHp, maxHp: panelHp, alive: true, structRef: null
+      };
+      wallAABBs.push(panel);
+      createdPanels.push(panel);
     };
 
     const sideW = (W - DOOR_W) / 2;
     let dx = 0, dz = 0;
     if (doorFacing === 'SOUTH') {
       dz = 1;
-      addWall(0, H / 2, -D / 2 + T / 2, W, H, T);
-      addWall(-W / 2 + T / 2, H / 2, 0, T, H, D);
-      addWall(W / 2 - T / 2, H / 2, 0, T, H, D);
-      addWall(-W / 2 + sideW / 2, H / 2, D / 2 - T / 2, sideW, H, T);
-      addWall(W / 2 - sideW / 2, H / 2, D / 2 - T / 2, sideW, H, T);
+      addDestructiblePanel('Back Wall',   0, H / 2, -D / 2 + T / 2, W, H, T);
+      addDestructiblePanel('West Wall',  -W / 2 + T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('East Wall',   W / 2 - T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('Front-W Wall', -W / 2 + sideW / 2, H / 2, D / 2 - T / 2, sideW, H, T);
+      addDestructiblePanel('Front-E Wall',  W / 2 - sideW / 2, H / 2, D / 2 - T / 2, sideW, H, T);
     } else if (doorFacing === 'NORTH') {
       dz = -1;
-      addWall(0, H / 2, D / 2 - T / 2, W, H, T);
-      addWall(-W / 2 + T / 2, H / 2, 0, T, H, D);
-      addWall(W / 2 - T / 2, H / 2, 0, T, H, D);
-      addWall(-W / 2 + sideW / 2, H / 2, -D / 2 + T / 2, sideW, H, T);
-      addWall(W / 2 - sideW / 2, H / 2, -D / 2 + T / 2, sideW, H, T);
+      addDestructiblePanel('Back Wall',   0, H / 2, D / 2 - T / 2, W, H, T);
+      addDestructiblePanel('West Wall',  -W / 2 + T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('East Wall',   W / 2 - T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('Front-W Wall', -W / 2 + sideW / 2, H / 2, -D / 2 + T / 2, sideW, H, T);
+      addDestructiblePanel('Front-E Wall',  W / 2 - sideW / 2, H / 2, -D / 2 + T / 2, sideW, H, T);
     } else if (doorFacing === 'WEST') {
       dx = -1;
-      addWall(W / 2 - T / 2, H / 2, 0, T, H, D);
-      addWall(0, H / 2, -D / 2 + T / 2, W, H, T);
-      addWall(0, H / 2, D / 2 - T / 2, W, H, T);
-      addWall(-W / 2 + T / 2, H / 2, -D / 2 + sideW / 2, T, H, sideW);
-      addWall(-W / 2 + T / 2, H / 2, D / 2 - sideW / 2, T, H, sideW);
+      addDestructiblePanel('Back Wall',   W / 2 - T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('North Wall',  0, H / 2, -D / 2 + T / 2, W, H, T);
+      addDestructiblePanel('South Wall',  0, H / 2,  D / 2 - T / 2, W, H, T);
+      addDestructiblePanel('Front-N Wall', -W / 2 + T / 2, H / 2, -D / 2 + sideW / 2, T, H, sideW);
+      addDestructiblePanel('Front-S Wall', -W / 2 + T / 2, H / 2,  D / 2 - sideW / 2, T, H, sideW);
     } else {
       dx = 1;
-      addWall(-W / 2 + T / 2, H / 2, 0, T, H, D);
-      addWall(0, H / 2, -D / 2 + T / 2, W, H, T);
-      addWall(0, H / 2, D / 2 - T / 2, W, H, T);
-      addWall(W / 2 - T / 2, H / 2, -D / 2 + sideW / 2, T, H, sideW);
-      addWall(W / 2 - T / 2, H / 2, D / 2 - sideW / 2, T, H, sideW);
+      addDestructiblePanel('Back Wall',  -W / 2 + T / 2, H / 2, 0, T, H, D);
+      addDestructiblePanel('North Wall',  0, H / 2, -D / 2 + T / 2, W, H, T);
+      addDestructiblePanel('South Wall',  0, H / 2,  D / 2 - T / 2, W, H, T);
+      addDestructiblePanel('Front-N Wall',  W / 2 - T / 2, H / 2, -D / 2 + sideW / 2, T, H, sideW);
+      addDestructiblePanel('Front-S Wall',  W / 2 - T / 2, H / 2,  D / 2 - sideW / 2, T, H, sideW);
     }
 
-    addWall(0, H + 0.6, 0, W + 0.6, 1.2, D + 0.6);
+    addDestructiblePanel('Roof', 0, H + 0.6, 0, W + 0.6, 1.2, D + 0.6, true);
 
-    // Architectural detail: chamfered corner buttresses, wall trim bands & doorway pillars (non-colliding visuals)
-    const accentMat = new THREE.MeshStandardMaterial({ color: 0x0c1324, flatShading: true, roughness: 0.55, metalness: 0.45 });
-    const buttressGeo = new THREE.CylinderGeometry(1.15, 1.55, H + 0.8, 6);
+    // Indestructible corner structural buttress pillars so ruined base silhouette stays readable
+    const buttressGeo = new THREE.CylinderGeometry(1.1, 1.55, H + 0.8, 10);
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const pil = new THREE.Mesh(buttressGeo, accentMat);
@@ -1657,7 +1728,8 @@
         group.add(pil);
       }
     }
-    // Roof parapet trim + mid-wall neon accent band
+
+    // Roof parapet trim (collapses when Roof panel is destroyed!)
     const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(W + 1.0, 0.4, D + 1.0), trimMat);
     roofTrim.position.set(cx, baseY + H + 1.15, cz);
     group.add(roofTrim);
@@ -1674,93 +1746,90 @@
       group.add(col, gl);
     }
 
-    // Distinct high-definition silhouette per building role!
+    // Higher-polygon roof landmark per building role (collapses if Roof is destroyed)
     const roofDecor = new THREE.Group();
     roofDecor.position.set(cx, baseY + H + 1.2, cz);
     if (role === 'POWER') {
-      // Octagonal reactor plinth + 3 induction torus coils + lightning spire & plasma orb
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.4, 1.8, 8), accentMat); base.position.y = 0.9;
-      const coreCol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.5, 11.5, 8), wallMat); coreCol.position.y = 6.2;
-      const tipOrb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 1), trimMat); tipOrb.position.y = 12.6;
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.4, 1.8, 12), accentMat); base.position.y = 0.9;
+      const coreCol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.5, 11.5, 12), baseWallMat); coreCol.position.y = 6.2;
+      const tipOrb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 2), trimMat); tipOrb.position.y = 12.6;
       roofDecor.add(base, coreCol, tipOrb);
-      for (const [ry, rad] of [[3.2, 3.2], [5.9, 2.5], [8.5, 1.8]]) {
-        const coil = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.24, 6, 14), trimMat);
+      for (const [ry, rad] of [[3.2, 3.25], [5.9, 2.55], [8.5, 1.85]]) {
+        const coil = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.24, 8, 20), trimMat);
         coil.rotation.x = Math.PI / 2; coil.position.y = ry;
         roofDecor.add(coil);
       }
     } else if (role === 'WAR') {
-      // Heavy braced vehicle assembly gantry crane + suspended plasma welder arm
       const pGeo = new THREE.BoxGeometry(1.5, 7.2, 2.2);
       const pL = new THREE.Mesh(pGeo, accentMat); pL.position.set(-6.6, 3.6, 0);
       const pR = new THREE.Mesh(pGeo, accentMat); pR.position.set( 6.6, 3.6, 0);
       const strutGeo = new THREE.BoxGeometry(0.75, 4.2, 0.8);
-      const sL = new THREE.Mesh(strutGeo, wallMat); sL.position.set(-5.0, 5.4, 0); sL.rotation.z = -0.68;
-      const sR = new THREE.Mesh(strutGeo, wallMat); sR.position.set( 5.0, 5.4, 0); sR.rotation.z =  0.68;
+      const sL = new THREE.Mesh(strutGeo, baseWallMat); sL.position.set(-5.0, 5.4, 0); sL.rotation.z = -0.68;
+      const sR = new THREE.Mesh(strutGeo, baseWallMat); sR.position.set( 5.0, 5.4, 0); sR.rotation.z =  0.68;
       const beam = new THREE.Mesh(new THREE.BoxGeometry(15.6, 1.35, 2.1), accentMat); beam.position.set(0, 7.3, 0);
       const rail = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.32, 2.35), trimMat); rail.position.set(0, 7.3, 0);
-      const hoist = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.55, 2.4, 6), trimMat); hoist.position.set(0, 5.4, 0);
+      const hoist = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.55, 2.4, 12), trimMat); hoist.position.set(0, 5.4, 0);
       roofDecor.add(pL, pR, sL, sR, beam, rail, hoist);
     } else {
-      // Barracks: Stepped comms tower + sculpted faceted parabolic radar dish & feed horn
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.8, 1.8, 8), accentMat); base.position.y = 0.9;
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 4.2, 8), wallMat); mast.position.y = 3.6;
-      const dish = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 0.9, 1.4, 10, 1, true), accentMat);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.8, 1.8, 12), accentMat); base.position.y = 0.9;
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 4.2, 12), baseWallMat); mast.position.y = 3.6;
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 0.9, 1.4, 16, 1, true), accentMat);
       dish.position.set(0, 6.4, 0.4); dish.rotation.x = -0.58;
-      const dishRim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.16, 6, 12), trimMat);
+      const dishRim = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.16, 8, 20), trimMat);
       dishRim.position.set(0, 6.95, 0.72); dishRim.rotation.x = Math.PI / 2 - 0.58;
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 6), trimMat);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 10), trimMat);
       horn.position.set(0, 6.75, 1.15); horn.rotation.x = Math.PI / 2 - 0.58;
       roofDecor.add(base, mast, dish, dishRim, horn);
     }
     group.add(roofDecor);
 
-    // Glowing doorway arch
     const archGeo = dz !== 0 ? new THREE.BoxGeometry(DOOR_W + 0.9, 0.65, 0.85) : new THREE.BoxGeometry(0.85, 0.65, DOOR_W + 0.9);
     const doorArch = new THREE.Mesh(archGeo, trimMat);
     doorArch.position.set(cx + dx * (W / 2), baseY + H - 0.9, cz + dz * (D / 2));
     group.add(doorArch);
 
-    // Stepped hexagonal interior reactor plinth + multi-ring plasma core
-    const ped1 = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 0.75, 8), accentMat); ped1.position.set(cx, baseY + 0.38, cz);
-    const ped2 = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.4, 0.85, 8), wallMat); ped2.position.set(cx, baseY + 1.15, cz);
-    const pedRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.12, 6, 12), trimMat);
+    // High-definition stepped reactor plinth + crystalline multi-ring plasma core
+    const ped1 = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 0.75, 14), accentMat); ped1.position.set(cx, baseY + 0.38, cz);
+    const ped2 = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.4, 0.85, 14), baseWallMat); ped2.position.set(cx, baseY + 1.15, cz);
+    const pedRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.12, 8, 20), trimMat);
     pedRing.rotation.x = Math.PI / 2; pedRing.position.set(cx, baseY + 0.82, cz);
     group.add(ped1, ped2, pedRing);
 
-    const coreMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.05, 1), coreMat);
+    const coreMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 2), coreMat);
     coreMesh.position.set(cx, baseY + 4.3, cz);
     group.add(coreMesh);
 
     const coreShell = new THREE.Group();
     coreShell.position.copy(coreMesh.position);
     const wireCage = new THREE.Mesh(
-      new THREE.OctahedronGeometry(2.85, 0),
-      new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true, transparent: true, opacity: 0.7 })
+      new THREE.IcosahedronGeometry(2.85, 1),
+      new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true, transparent: true, opacity: 0.55 })
     );
-    const orbRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.1, 6, 16), trimMat);
-    const orbRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.09, 6, 16), trimMat);
+    const orbRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.11, 8, 24), trimMat);
+    const orbRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.1, 8, 24), trimMat);
     orbRing2.rotation.x = Math.PI / 2;
     coreShell.add(wireCage, orbRing1, orbRing2);
     group.add(coreShell);
 
-    const coreLight = new THREE.PointLight(colorHex, 1.6, 26);
+    const coreLight = new THREE.PointLight(colorHex, 1.75, 28);
     coreLight.position.set(cx, baseY + 5.2, cz);
     group.add(coreLight);
 
     worldGroup.add(group);
 
-    // Doorway navigation waypoints so AI bots actually walk INSIDE and shoot the core!
     const doorOutside = new THREE.Vector3(cx + dx * (W / 2 + 8), baseY, cz + dz * (D / 2 + 8));
     const doorInside  = new THREE.Vector3(cx + dx * (W / 2 - 4), baseY, cz + dz * (D / 2 - 4));
 
-    structures.push({
+    const structObj = {
       id, team, role, name,
-      pos: new THREE.Vector3(cx, baseY + 4.2, cz),
+      pos: new THREE.Vector3(cx, baseY + 4.3, cz),
       center: new THREE.Vector3(cx, baseY, cz),
       doorOutside, doorInside, doorDir: new THREE.Vector3(dx, 0, dz),
       hp: maxHp, maxHp, alive: true, color: colorHex,
-      coreMesh, coreShell, coreLight, trimMat, roofDecor, radius: 2.85
-    });
+      coreMesh, coreShell, coreLight, trimMat, roofDecor, roofTrim, panels: createdPanels, radius: 2.85
+    };
+    for (const p of createdPanels) p.structRef = structObj;
+    structures.push(structObj);
   }
 
   function createTurret(team, x, z) {
@@ -1771,12 +1840,14 @@
     const armorMat = new THREE.MeshStandardMaterial({ color: 0x0f162a, flatShading: true, roughness: 0.55, metalness: 0.45 });
     const glowMat  = new THREE.MeshBasicMaterial({ color: colorHex });
 
-    // Armored octagonal foundation + 4 angled stabilizer fins
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.35, 1.0, 8), armorMat); foot.position.y = 0.5;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.55, 1.9, 8), baseMat); stem.position.y = 1.8;
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.12, 6, 12), glowMat);
+    // Armored 12-sided foundation + 4 angled stabilizer fins + contact shadow
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.35, 1.0, 12), armorMat); foot.position.y = 0.5;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.55, 1.9, 12), baseMat); stem.position.y = 1.8;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.12, 8, 18), glowMat);
     collar.rotation.x = Math.PI / 2; collar.position.y = 2.65;
-    g.add(foot, stem, collar);
+    const tShd = new THREE.Mesh(new THREE.CircleGeometry(2.65, 16), new THREE.MeshBasicMaterial({ color: 0x02040a, transparent: true, opacity: 0.45 }));
+    tShd.rotation.x = -Math.PI / 2; tShd.position.y = 0.08;
+    g.add(foot, stem, collar, tShd);
     for (let k = 0; k < 4; k++) {
       const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.5, 1.3), armorMat);
@@ -1787,14 +1858,14 @@
 
     // Rotating plated turret head + twin shrouded laser barrels + optic eye
     const head = new THREE.Group(); head.position.y = 3.25;
-    const housing = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 1.15, 6), baseMat);
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 1.15, 10), baseMat);
     const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 1.7), armorMat); cheekL.position.set(-1.02, 0, -0.15);
     const cheekR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 1.7), armorMat); cheekR.position.set( 1.02, 0, -0.15);
-    const eye = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 1), glowMat); eye.position.set(0, 0.25, -1.05);
+    const eye = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 2), glowMat); eye.position.set(0, 0.25, -1.05);
     head.add(housing, cheekL, cheekR, eye);
 
-    const bGeo = new THREE.CylinderGeometry(0.13, 0.16, 2.5, 8); bGeo.rotateX(Math.PI / 2);
-    const mGeo = new THREE.CylinderGeometry(0.19, 0.17, 0.34, 8); mGeo.rotateX(Math.PI / 2);
+    const bGeo = new THREE.CylinderGeometry(0.13, 0.16, 2.5, 12); bGeo.rotateX(Math.PI / 2);
+    const mGeo = new THREE.CylinderGeometry(0.19, 0.17, 0.34, 12); mGeo.rotateX(Math.PI / 2);
     for (const bx of [-0.46, 0.46]) {
       const bar = new THREE.Mesh(bGeo, armorMat); bar.position.set(bx, -0.1, -1.65);
       const tip = new THREE.Mesh(mGeo, glowMat);  tip.position.set(bx, -0.1, -2.9);
@@ -1828,15 +1899,20 @@
 
     const scaleW = isHeavy ? 1.24 : (isSniper ? 0.88 : 1.0);
 
-    // Articulated Left & Right Legs (thigh + knee pad + shin greave + boot)
+    // Ground contact shadow disc
+    const botShd = new THREE.Mesh(new THREE.CircleGeometry(1.1 * scaleW, 14), new THREE.MeshBasicMaterial({ color: 0x02040a, transparent: true, opacity: 0.42 }));
+    botShd.rotation.x = -Math.PI / 2; botShd.position.y = 0.08;
+    g.add(botShd);
+
+    // Articulated Higher-Poly Left & Right Legs (thigh + knee joint + armored shin + boot)
     const buildLeg = (side) => {
       const hip = new THREE.Group();
       hip.position.set(side * 0.34 * scaleW, 1.32, 0);
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scaleW, 0.18 * scaleW, 0.62, 6), jointMat);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scaleW, 0.18 * scaleW, 0.62, 10), jointMat);
       thigh.position.y = -0.3;
-      const knee = new THREE.Mesh(new THREE.OctahedronGeometry(0.2 * scaleW, 0), bodyMat);
+      const knee = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 * scaleW, 1), bodyMat);
       knee.position.set(0, -0.62, -0.08);
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * scaleW, 0.16 * scaleW, 0.6, 6), bodyMat);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * scaleW, 0.16 * scaleW, 0.6, 10), bodyMat);
       shin.position.y = -0.94;
       const boot = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scaleW, 0.22, 0.56), jointMat);
       boot.position.set(0, -1.22, -0.1);
@@ -1850,46 +1926,50 @@
     g.add(legL, legR);
 
     // Pelvis / Waist Armor + Tapered Sculpted Chestplate + Reactor Core
-    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * scaleW, 0.4 * scaleW, 0.38, 6), jointMat);
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * scaleW, 0.4 * scaleW, 0.38, 10), jointMat);
     pelvis.position.y = 1.42;
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.68 * scaleW, 0.46 * scaleW, 1.12, 6), bodyMat);
-    chest.rotation.y = Math.PI / 6; chest.scale.set(1.05, 1.0, 0.72); chest.position.y = 2.12;
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.68 * scaleW, 0.46 * scaleW, 1.12, 10), bodyMat);
+    chest.scale.set(1.05, 1.0, 0.72); chest.position.y = 2.12;
     const breastPlate = new THREE.Mesh(new THREE.BoxGeometry(0.96 * scaleW, 0.65, 0.34), bodyMat);
     breastPlate.position.set(0, 2.24, -0.32); breastPlate.rotation.x = -0.14;
-    const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), neonMat);
+    const chestCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), neonMat);
     chestCore.position.set(0, 2.28, -0.5);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48 * scaleW, 0.24, 6), jointMat);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48 * scaleW, 0.24, 10), jointMat);
     collar.position.y = 2.74;
     g.add(pelvis, chest, breastPlate, chestCore, collar);
 
-    // Sculpted Helmet + Visor + Chin Guard
+    // Higher-Poly Sculpted Helmet + Wrap Visor + Ear Comms Pods + Chin Guard
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 3.16, -0.02);
-    const helmet = new THREE.Mesh(new THREE.DodecahedronGeometry(isHeavy ? 0.48 : 0.42, 0), bodyMat);
+    const helmet = new THREE.Mesh(new THREE.IcosahedronGeometry(isHeavy ? 0.48 : 0.42, 1), bodyMat);
     helmet.scale.set(0.95, 1.05, 1.12);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.22, 0.32), neonMat);
-    visor.position.set(0, 0.04, -0.32);
+    const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.37, 0.2, 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84), neonMat);
+    visor.rotation.y = Math.PI; visor.position.set(0, 0.04, -0.09);
+    const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 8), jointMat); earL.rotation.z = Math.PI / 2; earL.position.set(-0.41, 0, 0.02);
+    const earR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 8), jointMat); earR.rotation.z = Math.PI / 2; earR.position.set( 0.41, 0, 0.02);
     const chin = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.28), jointMat);
     chin.position.set(0, -0.22, -0.26);
-    headGroup.add(helmet, visor, chin);
+    headGroup.add(helmet, visor, earL, earR, chin);
     if (isSniper) {
       const crest = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.55), neonMat); crest.position.set(0, 0.42, 0.05);
-      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.35, 5), neonMat); ant.position.set(0.28, 0.78, 0.18);
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.35, 8), neonMat); ant.position.set(0.28, 0.78, 0.18);
       headGroup.add(crest, ant);
     }
     g.add(headGroup);
 
-    // Articulated Left & Right Arms + Shoulder Pauldrons
+    // Articulated Left & Right Arms + Contoured Shoulder Pauldrons & Elbow Joints
     const buildArm = (side) => {
       const sh = new THREE.Group();
       sh.position.set(side * 0.76 * scaleW, 2.48, 0);
-      const pauldron = new THREE.Mesh(new THREE.DodecahedronGeometry(isHeavy ? 0.46 : 0.3, 0), isHeavy ? neonMat : bodyMat);
+      const pauldron = new THREE.Mesh(new THREE.IcosahedronGeometry(isHeavy ? 0.46 : 0.3, 1), isHeavy ? neonMat : bodyMat);
       pauldron.scale.set(1.1, 0.9, 1.15);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scaleW, 0.14 * scaleW, 0.52, 6), jointMat);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scaleW, 0.14 * scaleW, 0.52, 10), jointMat);
       upper.position.y = -0.32;
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * scaleW, 0.14 * scaleW, 0.54, 6), bodyMat);
-      forearm.position.set(0, -0.64, -0.18); forearm.rotation.x = 0.65;
-      sh.add(pauldron, upper, forearm);
+      const elbow = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15 * scaleW, 1), bodyMat);
+      elbow.position.y = -0.56;
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * scaleW, 0.14 * scaleW, 0.54, 10), bodyMat);
+      forearm.position.set(0, -0.68, -0.18); forearm.rotation.x = 0.65;
+      sh.add(pauldron, upper, elbow, forearm);
       return sh;
     };
     const armL = buildArm(-1);
@@ -2183,6 +2263,44 @@
       createBot('AMBER', -rx, rz, role);
     }
 
+    // --- ARENA CRYSTAL ROCK OUTCROPS & SKI ROUTE PYLONS (Depth & Cover) ---
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x16223c, flatShading: true, roughness: 0.72, metalness: 0.25 });
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0x00c8ff, emissive: 0x006699, emissiveIntensity: 0.55, flatShading: true, roughness: 0.25, metalness: 0.5 });
+    const outcropCoords = [
+      [-34, 48, 4.2], [34, 48, 4.0], [-56, -8, 4.8], [56, -8, 4.8],
+      [-28, -32, 3.8], [28, -32, 3.8], [0, -76, 5.2], [-145, 54, 5.5],
+      [145, 54, 5.5], [-162, -16, 4.8], [162, -16, 4.8], [-64, 92, 4.2],
+      [64, 92, 4.2], [-22, -128, 5.0], [22, -128, 5.0]
+    ];
+    for (const [rx, rz, rScale] of outcropCoords) {
+      const gy = getSurfaceHeight(rx, rz);
+      const cluster = new THREE.Group();
+      const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(rScale, 1), rockMat);
+      mainRock.scale.set(1.15, 0.72, 1.0); mainRock.position.y = rScale * 0.45;
+      const sideRock = new THREE.Mesh(new THREE.DodecahedronGeometry(rScale * 0.6, 0), rockMat);
+      sideRock.position.set(rScale * 0.7, rScale * 0.28, rScale * 0.35);
+      const shard = new THREE.Mesh(new THREE.ConeGeometry(rScale * 0.26, rScale * 1.45, 6), crystalMat);
+      shard.position.set(-rScale * 0.25, rScale * 0.95, 0); shard.rotation.z = 0.22;
+      cluster.add(mainRock, sideRock, shard);
+      cluster.position.set(rx, gy - 0.3, rz);
+      worldGroup.add(cluster);
+    }
+
+    // Glowing highway ski pylons guiding paths between Blue, Red, and Amber
+    const pylonMat = new THREE.MeshStandardMaterial({ color: 0x10192e, flatShading: true, roughness: 0.5 });
+    const pylonGlow = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+    const pylonCoords = [[-36, 18], [36, 18], [0, 56], [-48, -68], [48, -68], [0, -18]];
+    for (const [px, pz] of pylonCoords) {
+      const gy = getSurfaceHeight(px, pz);
+      const pg = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.65, 8.5, 8), pylonMat); post.position.y = 4.25;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.11, 6, 14), pylonGlow); ring.rotation.x = Math.PI / 2; ring.position.y = 7.4;
+      const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 1), pylonGlow); orb.position.y = 8.9;
+      pg.add(post, ring, orb);
+      pg.position.set(px, gy, pz);
+      worldGroup.add(pg);
+    }
+
     buildWaypoints();
     updateViewmodelStyle();
     updateHUD();
@@ -2247,12 +2365,13 @@
   }
 
   // =========================================================================
-  // 10. COLLISION & CAMERA SAFETY
+  // 10. COLLISION, WALL RAYCASTING & CAMERA SAFETY
   // =========================================================================
   function resolveWallCollisions(pos, vel, radius, height) {
     let stoodOnRoof = false;
     for (let i = 0; i < wallAABBs.length; i++) {
       const b = wallAABBs[i];
+      if (!b.alive) continue;
       if (pos.y + height <= b.minY || pos.y >= b.maxY) continue;
       const cx = Math.max(b.minX, Math.min(pos.x, b.maxX));
       const cz = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
@@ -2280,24 +2399,55 @@
     return stoodOnRoof;
   }
 
-  function pointHitsWall(p, pad = 0) {
+  function findWallAtPoint(p, pad = 0) {
     for (let i = 0; i < wallAABBs.length; i++) {
       const b = wallAABBs[i];
+      if (!b.alive) continue;
       if (p.x >= b.minX - pad && p.x <= b.maxX + pad &&
           p.y >= b.minY - pad && p.y <= b.maxY + pad &&
-          p.z >= b.minZ - pad && p.z <= b.maxZ + pad) return true;
+          p.z >= b.minZ - pad && p.z <= b.maxZ + pad) return b;
     }
-    return false;
+    return null;
+  }
+
+  function pointHitsWall(p, pad = 0) {
+    return findWallAtPoint(p, pad) !== null;
+  }
+
+  // Exact slab ray-AABB intersection against intact destructible wall panels
+  function raycastWallPanels(origin, dir, maxDist) {
+    let bestT = maxDist, bestPanel = null;
+    for (let i = 0; i < wallAABBs.length; i++) {
+      const b = wallAABBs[i];
+      if (!b.alive) continue;
+      let tmin = 0.01, tmax = bestT;
+      for (const axis of ['x', 'y', 'z']) {
+        const minV = axis === 'x' ? b.minX : (axis === 'y' ? b.minY : b.minZ);
+        const maxV = axis === 'x' ? b.maxX : (axis === 'y' ? b.maxY : b.maxZ);
+        const o = origin[axis], d = dir[axis];
+        if (Math.abs(d) < 1e-6) {
+          if (o < minV || o > maxV) { tmin = 1; tmax = 0; break; }
+        } else {
+          let t1 = (minV - o) / d, t2 = (maxV - o) / d;
+          if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+          if (t1 > tmin) tmin = t1;
+          if (t2 < tmax) tmax = t2;
+          if (tmin > tmax) break;
+        }
+      }
+      if (tmin <= tmax && tmin > 0.01 && tmin < bestT) {
+        bestT = tmin; bestPanel = b;
+      }
+    }
+    return bestPanel ? { panel: bestPanel, dist: bestT } : null;
   }
 
   function hasClearLine(from, to) {
-    const steps = 10;
-    const p = new THREE.Vector3();
-    for (let i = 1; i < steps; i++) {
-      p.lerpVectors(from, to, i / steps);
-      if (pointHitsWall(p, 0.2)) return false;
-    }
-    return true;
+    const dir = to.clone().sub(from);
+    const dist = dir.length();
+    if (dist < 0.2) return true;
+    dir.divideScalar(dist);
+    return raycastWallPanels(from, dir, dist - 0.35) === null;
   }
 
   function computeSafeTPSCamera(anchor, aimDir, maxDist) {
@@ -2446,18 +2596,27 @@
   }
 
   function firePlayerWeapon(dt) {
-    // Engineer Repair / Hack Beam
+    // Engineer Repair / Hack Beam (Strictly clipped by intact wall panels — never hacks through walls!)
     if (player.mode === 'INFANTRY' && player.cls === 'ENGINEER') {
       const origin = camera.position.clone().add(new THREE.Vector3(0, -0.22, 0));
       const dir = getAimDirection();
       let hitTarget = null, hitType = null, hitDist = 38;
       let hitPoint = origin.clone().addScaledVector(dir, 38);
 
+      // Clip max distance against intact wall panels first!
+      const wallHit = raycastWallPanels(origin, dir, hitDist);
+      if (wallHit) {
+        hitDist = wallHit.dist;
+        hitTarget = wallHit.panel;
+        hitType = wallHit.panel.team === 'BLUE' ? 'ALLY_WALL' : 'ENEMY_WALL';
+        hitPoint = origin.clone().addScaledVector(dir, wallHit.dist);
+      }
+
       const check = (center, r, obj, type) => {
         const toC = center.clone().sub(origin);
         const proj = toC.dot(dir);
         if (proj < 0 || proj > hitDist) return;
-        if (toC.lengthSq() - proj * proj <= (r + 1.25) * (r + 1.25)) {
+        if (toC.lengthSq() - proj * proj <= (r + 1.2) * (r + 1.2)) {
           hitDist = proj; hitTarget = obj; hitType = type;
           hitPoint = origin.clone().addScaledVector(dir, proj);
         }
@@ -2474,16 +2633,18 @@
       beamMesh.position.copy(startPt).lerp(hitPoint, 0.5);
       beamMesh.scale.set(1, 1, Math.max(0.5, startPt.distanceTo(hitPoint)));
       beamMesh.lookAt(hitPoint);
-      const isRepair = hitType === 'VEHICLE' || hitType === 'ALLY_CORE' || hitType === 'ALLY_TURRET' || hitType === 'ALLY_BOT';
+      const isRepair = hitType === 'VEHICLE' || hitType === 'ALLY_CORE' || hitType === 'ALLY_TURRET' || hitType === 'ALLY_BOT' || hitType === 'ALLY_WALL';
       beamMesh.material.color.setHex(isRepair ? 0x00e5ff : 0x38f29c);
 
       if (hitTarget) {
         if (isRepair) {
           if (hitTarget.hp < hitTarget.maxHp) {
             hitTarget.hp = Math.min(hitTarget.maxHp, hitTarget.hp + 85 * dt);
+            if (hitType === 'ALLY_WALL') updateWallDamageVisual(hitTarget);
             if (Math.random() < 0.25) spawnParticles(hitPoint, 0x00e5ff, 1, 6, 0.2);
           }
-        } else if (hitType === 'ENEMY_CORE') { damageStructure(hitTarget, 86 * dt, true); hitmarkerTimer = 0.08; }
+        } else if (hitType === 'ENEMY_WALL') { damageWallPanel(hitTarget, 72 * dt, hitPoint, true); hitmarkerTimer = 0.08; }
+        else if (hitType === 'ENEMY_CORE') { damageStructure(hitTarget, 86 * dt, true); hitmarkerTimer = 0.08; }
         else if (hitType === 'ENEMY_TURRET') { damageTurret(hitTarget, 90 * dt, true); hitmarkerTimer = 0.08; }
         else if (hitType === 'ENEMY_BOT') { damageBot(hitTarget, 58 * dt, hitPoint, true); hitmarkerTimer = 0.08; }
         else if (hitType === 'ENEMY_TANK') { damageAITank(hitTarget, 70 * dt, true); hitmarkerTimer = 0.08; }
@@ -2498,14 +2659,12 @@
     if (player.mode === 'VEHICLE' && player.vehicle) {
       const v = player.vehicle;
       if (v.type === 'JET') {
-        // Strike Jet Twin Nose Autocannon
         player.fireCd = 0.1;
         const muzzle = v.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(dir, 4.6);
         spawnProjectile(muzzle, dir, 195, 24, 0, 0x00e5ff, 'BLUE', true, 'jetgun');
         sfx.shoot('jetgun');
         return false;
       } else {
-        // Hover-Tank Dual Plasma Cannon
         player.fireCd = 0.36;
         const muzzle = v.pos.clone().add(new THREE.Vector3(0, 2.2, 0)).addScaledVector(dir, 3.6);
         spawnProjectile(muzzle, dir, 130, 58, 9.5, 0x00e5ff, 'BLUE', true, 'tank');
@@ -2521,9 +2680,23 @@
     const muzzle = camera.position.clone().addScaledVector(dir, 1.1);
 
     if (def.kind === 'rail') {
-      // Instant high-precision Railgun beam shot!
-      const maxD = 240;
-      let hitD = maxD, hitObj = null, hitType = null;
+      // Instant high-precision Railgun beam shot (stopped by intact walls & terrain!)
+      let hitD = 240, hitObj = null, hitType = null;
+
+      // Clip against intact wall panels first
+      const wallHit = raycastWallPanels(camera.position, dir, hitD);
+      if (wallHit) {
+        hitD = wallHit.dist;
+        if (wallHit.panel.team !== 'BLUE') { hitObj = wallHit.panel; hitType = 'WALL'; }
+      }
+
+      // Clip against terrain
+      const probe = new THREE.Vector3();
+      for (let d = 3; d < hitD; d += 3) {
+        probe.copy(camera.position).addScaledVector(dir, d);
+        if (probe.y <= getSurfaceHeight(probe.x, probe.z)) { hitD = d; hitObj = null; hitType = null; break; }
+      }
+
       const testRay = (center, r, obj, type) => {
         const to = center.clone().sub(camera.position);
         const pr = to.dot(dir);
@@ -2535,15 +2708,6 @@
       for (const b of bots) if (b.alive && b.team !== 'BLUE') testRay(b.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), 1.65, b, 'BOT');
       for (const at of aiTanks) if (at.alive && at.team !== 'BLUE') testRay(at.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), 2.7, at, 'TANK');
 
-      // Clip against terrain & walls along ray
-      const probe = new THREE.Vector3();
-      for (let d = 3; d < hitD; d += 3) {
-        probe.copy(camera.position).addScaledVector(dir, d);
-        if (probe.y <= getSurfaceHeight(probe.x, probe.z) || pointHitsWall(probe)) {
-          hitD = d; hitObj = null; break;
-        }
-      }
-
       const endPt = camera.position.clone().addScaledVector(dir, hitD);
       spawnBeamTracer(muzzle, endPt, 0x67e8f9);
       sfx.shoot('rail');
@@ -2551,7 +2715,8 @@
 
       if (hitObj) {
         hitmarkerTimer = 0.14; sfx.hit();
-        if (hitType === 'CORE') damageStructure(hitObj, def.damage, true);
+        if (hitType === 'WALL') damageWallPanel(hitObj, def.damage, endPt, true);
+        else if (hitType === 'CORE') damageStructure(hitObj, def.damage, true);
         else if (hitType === 'TURRET') damageTurret(hitObj, def.damage, true);
         else if (hitType === 'BOT') damageBot(hitObj, def.damage, endPt, true);
         else if (hitType === 'TANK') damageAITank(hitObj, def.damage, true);
@@ -2569,21 +2734,85 @@
     return false;
   }
 
-  function applySplash(center, radius, baseDmg, team, fromPlayer, isHeavyAntiStruct = false) {
-    const structMult = isHeavyAntiStruct ? 1.65 : 1.15;
-    for (const s of structures) {
-      if (!s.alive || s.team === team) continue;
-      const d = s.pos.distanceTo(center);
-      if (d < radius + s.radius) {
-        damageStructure(s, baseDmg * Math.max(0.3, 1 - Math.max(0, d - s.radius) / (radius + 2)) * structMult, fromPlayer);
+  function updateWallDamageVisual(panel) {
+    if (!panel.alive) return;
+    const pct = panel.hp / panel.maxHp;
+    if (pct > 0.65) {
+      panel.mat.color.setHex(panel.baseColor);
+      panel.mat.emissive.setHex(0x000000);
+      panel.mat.emissiveIntensity = 0;
+    } else if (pct > 0.3) {
+      panel.mat.color.setHex(0x1f181a);
+      panel.mat.emissive.setHex(0xff6b1a);
+      panel.mat.emissiveIntensity = 0.32;
+    } else {
+      panel.mat.color.setHex(0x281014);
+      panel.mat.emissive.setHex(0xff2238);
+      panel.mat.emissiveIntensity = 0.68;
+    }
+  }
+
+  function damageWallPanel(panel, amount, hitPos, fromPlayer = false) {
+    if (!panel || !panel.alive) return;
+    panel.hp -= amount;
+    if (panel.team === 'BLUE') {
+      baseAlertMsg = `${panel.structName} (${panel.label}) under fire!`;
+      baseAlertTimer = 2.6;
+      sfx.alarm();
+    }
+    if (hitPos && Math.random() < 0.65) spawnParticles(hitPos, 0xffae2b, 3, 12, 0.24);
+
+    if (panel.hp <= 0) {
+      panel.hp = 0;
+      panel.alive = false;
+      panel.mesh.visible = false;
+      if (panel.rubble) panel.rubble.visible = true;
+      if (panel.isRoof && panel.structRef) {
+        panel.structRef.roofDecor.visible = false;
+        panel.structRef.roofTrim.visible = false;
+      }
+
+      // Dramatic tumbling armor debris chunks!
+      const blastCenter = hitPos ? hitPos.clone().lerp(panel.center, 0.45) : panel.center.clone();
+      spawnExplosion(blastCenter, 12, TEAM_COLORS[panel.team], false);
+      spawnParticles(panel.center, 0x384664, 14, 24, 0.72);
+      screenShake = Math.max(screenShake, 0.24);
+
+      if (panel.team === 'BLUE') {
+        addFeed(`${panel.structName} ${panel.label} breached — core exposed!`, 'red');
+      } else if (fromPlayer) {
+        addFeed(`Breached ${panel.structName} ${panel.label} — core exposed!`, 'amber');
+      }
+      return;
+    }
+    updateWallDamageVisual(panel);
+  }
+
+  // STRICT DIRECT-IMPACT CORE RULE: applySplash NEVER damages cores directly!
+  // Splash damages enclosing destructible building walls/roofs, turrets, bots, and tanks instead.
+  function applySplash(center, radius, baseDmg, team, fromPlayer, isHeavyOrdnance = false) {
+    const wallMult = isHeavyOrdnance ? 1.6 : 1.15;
+
+    // Damage enclosing destructible wall & roof panels
+    for (let i = 0; i < wallAABBs.length; i++) {
+      const w = wallAABBs[i];
+      if (!w.alive || w.team === team) continue;
+      const cx = Math.max(w.minX, Math.min(center.x, w.maxX));
+      const cy = Math.max(w.minY, Math.min(center.y, w.maxY));
+      const cz = Math.max(w.minZ, Math.min(center.z, w.maxZ));
+      const d = Math.hypot(center.x - cx, center.y - cy, center.z - cz);
+      if (d < radius) {
+        const falloff = Math.max(0.35, 1 - d / (radius + 1.5));
+        damageWallPanel(w, baseDmg * falloff * wallMult, center, fromPlayer);
         if (fromPlayer) hitmarkerTimer = 0.12;
       }
     }
+
     for (const t of turrets) {
       if (!t.alive || t.team === team) continue;
       const d = t.pos.distanceTo(center);
       if (d < radius + t.radius) {
-        damageTurret(t, baseDmg * Math.max(0.3, 1 - d / (radius + t.radius)) * structMult, fromPlayer);
+        damageTurret(t, baseDmg * Math.max(0.3, 1 - d / (radius + t.radius)) * wallMult, fromPlayer);
         if (fromPlayer) hitmarkerTimer = 0.12;
       }
     }
@@ -2606,7 +2835,7 @@
     const pd = player.pos.distanceTo(center);
     if (pd < radius + 1.5) {
       const push = player.pos.clone().sub(center).normalize();
-      if (fromPlayer && isHeavyAntiStruct && player.mode === 'INFANTRY') {
+      if (fromPlayer && isHeavyOrdnance && player.mode === 'INFANTRY') {
         player.vel.addScaledVector(push, 25); player.vel.y += 12.5; player.onGround = false;
         damagePlayer(7, false, center);
       } else if (team !== 'BLUE') {
@@ -3337,13 +3566,24 @@
       if (p.kind === 'disc') p.mesh.rotation.y += dt * 16;
 
       let hit = false;
-      if (p.pos.y <= getSurfaceHeight(p.pos.x, p.pos.z) + 0.1 || pointHitsWall(p.pos)) hit = true;
+      const hitWall = findWallAtPoint(p.pos);
+      if (hitWall) {
+        hit = true;
+        if (!p.splash && hitWall.team !== p.team) {
+          damageWallPanel(hitWall, p.damage, p.pos, p.fromPlayer);
+          if (p.fromPlayer) { hitmarkerTimer = 0.1; sfx.hit(); }
+        }
+      } else if (p.pos.y <= getSurfaceHeight(p.pos.x, p.pos.z) + 0.1) {
+        hit = true;
+      }
 
+      // Direct core hit (ONLY way ANY weapon including Tanks/Jets/Heavy can damage a core!)
       if (!hit) {
         for (const s of structures) {
           if (s.alive && s.team !== p.team && p.pos.distanceTo(s.pos) < s.radius + 0.65) {
-            if (!p.splash) damageStructure(s, p.damage, p.fromPlayer);
-            hit = true; if (p.fromPlayer) { hitmarkerTimer = 0.12; sfx.hit(); } break;
+            const directBonus = (p.kind === 'disc' || p.kind === 'rocket' || p.kind === 'tank') ? 1.35 : 1.0;
+            damageStructure(s, p.damage * directBonus, p.fromPlayer);
+            hit = true; if (p.fromPlayer) { hitmarkerTimer = 0.14; sfx.hit(); } break;
           }
         }
       }
@@ -3384,7 +3624,7 @@
         if (hit) {
           if (p.splash > 0) {
             spawnExplosion(p.pos, p.splash, p.color, false);
-            applySplash(p.pos, p.splash, p.damage, p.team, p.fromPlayer, p.kind === 'disc' || p.kind === 'rocket');
+            applySplash(p.pos, p.splash, p.damage, p.team, p.fromPlayer, p.kind === 'disc' || p.kind === 'rocket' || p.kind === 'tank');
           } else {
             spawnParticles(p.pos, p.color, 4, 10, 0.2);
           }
@@ -3520,22 +3760,32 @@
   function updateTargetInfo() {
     const dir = getAimDirection(), origin = camera.position;
     let label = '', hp = 0, maxHp = 1, col = '#ff3358';
+    let maxD = 160;
+
+    // Check intact walls first so reticle shows the destructible wall panel blocking a hidden core
+    const wallHit = raycastWallPanels(origin, dir, maxD);
+    if (wallHit) {
+      maxD = wallHit.dist;
+      const wp = wallHit.panel;
+      label = `${wp.structName} · ${wp.label}`;
+      hp = wp.hp; maxHp = wp.maxHp; col = TEAM_CSS[wp.team];
+    }
 
     const test = (pos, r, name, cur, max, color) => {
       const to = pos.clone().sub(origin), d = to.dot(dir);
-      if (d < 1 || d > 160) return false;
-      if (to.lengthSq() - d * d < r * r) { label = name; hp = cur; maxHp = max; col = color; return true; }
+      if (d < 1 || d > maxD) return false;
+      if (to.lengthSq() - d * d < r * r) { maxD = d; label = name; hp = cur; maxHp = max; col = color; return true; }
       return false;
     };
 
     for (const s of structures) {
       if (!s.alive) continue;
       const sh = s.role !== 'POWER' && hasStructure(s.team, 'POWER') ? ' (Shielded)' : '';
-      if (test(s.pos, 3.8, s.name + sh, s.hp, s.maxHp, TEAM_CSS[s.team])) break;
+      test(s.pos, 3.8, s.name + sh, s.hp, s.maxHp, TEAM_CSS[s.team]);
     }
-    if (!label) for (const at of aiTanks) if (at.alive && test(at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 2.9, `${at.team} Hover-Tank`, at.hp, at.maxHp, TEAM_CSS[at.team])) break;
-    if (!label) for (const b of bots) if (b.alive && test(b.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), 2.0, `${b.team === 'BLUE' ? 'Ally' : b.team} ${b.role}`, b.hp, b.maxHp, TEAM_CSS[b.team])) break;
-    if (!label) for (const t of turrets) if (t.alive && test(t.pos, 2.4, `${t.team} Turret`, t.hp, t.maxHp, TEAM_CSS[t.team])) break;
+    for (const at of aiTanks) if (at.alive) test(at.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 2.9, `${at.team} Hover-Tank`, at.hp, at.maxHp, TEAM_CSS[at.team]);
+    for (const b of bots) if (b.alive) test(b.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), 2.0, `${b.team === 'BLUE' ? 'Ally' : b.team} ${b.role}`, b.hp, b.maxHp, TEAM_CSS[b.team]);
+    for (const t of turrets) if (t.alive) test(t.pos, 2.4, `${t.team} Turret`, t.hp, t.maxHp, TEAM_CSS[t.team]);
 
     const box = document.getElementById('target-info');
     if (label) {
