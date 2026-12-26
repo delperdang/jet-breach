@@ -2519,8 +2519,18 @@
     player.credits -= cost;
     sfx.buy();
     const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
-    const tx = Math.max(-270, Math.min(270, player.pos.x + fx * 16));
-    const tz = Math.max(-270, Math.min(270, player.pos.z + fz * 16));
+    let tx = Math.max(-270, Math.min(270, player.pos.x + fx * 16));
+    let tz = Math.max(-270, Math.min(270, player.pos.z + fz * 16));
+    // Ensure drop pod lands clear of building structures so Jets don't spawn touching a wall
+    for (const s of structures) {
+      const dx = tx - s.center.x, dz = tz - s.center.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 15.5) {
+        const nx = d > 0.1 ? dx / d : 0, nz = d > 0.1 ? dz / d : 1;
+        tx = s.center.x + nx * 16.5;
+        tz = s.center.z + nz * 16.5;
+      }
+    }
     callDropPod(type, tx, tz);
   }
 
@@ -3040,7 +3050,54 @@
       if (v.pos.y < floorY) { v.pos.y = floorY; if (v.vel.y < 0) v.vel.y = 0; }
       if (v.pos.y > 145) { v.pos.y = 145; if (v.vel.y > 0) v.vel.y = 0; }
 
-      resolveWallCollisions(v.pos, v.vel, v.radius, 3.0);
+      // Check fatal Strike Jet collision against any intact building wall/roof, exposed core, or turret!
+      let crashedTarget = null;
+      let crashedCore = null;
+      const jetCenter = v.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
+      for (let i = 0; i < wallAABBs.length; i++) {
+        const b = wallAABBs[i];
+        if (!b.alive) continue;
+        const cx = Math.max(b.minX, Math.min(jetCenter.x, b.maxX));
+        const cy = Math.max(b.minY, Math.min(jetCenter.y, b.maxY));
+        const cz = Math.max(b.minZ, Math.min(jetCenter.z, b.maxZ));
+        if (Math.hypot(jetCenter.x - cx, jetCenter.y - cy, jetCenter.z - cz) < v.radius * 0.88) {
+          crashedTarget = `${b.structName} (${b.label})`;
+          break;
+        }
+      }
+      if (!crashedTarget) {
+        for (const s of structures) {
+          if (s.alive && jetCenter.distanceTo(s.pos) < s.radius + 1.8) {
+            crashedTarget = s.name;
+            crashedCore = s;
+            break;
+          }
+        }
+      }
+      if (!crashedTarget) {
+        for (const t of turrets) {
+          if (t.alive && jetCenter.distanceTo(t.pos) < t.radius + 1.7) {
+            crashedTarget = `${t.team} Turret`;
+            break;
+          }
+        }
+      }
+
+      if (crashedTarget) {
+        v.alive = false;
+        worldGroup.remove(v.mesh);
+        spawnExplosion(jetCenter, 22, 0xff5522, true);
+        screenShake = 0.7;
+        // Crash blast damages surrounding walls/turrets/bots (and directly hits core ONLY if jet directly struck the core!)
+        applySplash(jetCenter, 14, 140, 'BLUE', true, true);
+        if (crashedCore && crashedCore.team !== 'BLUE') damageStructure(crashedCore, 160, true);
+        player.mode = 'INFANTRY';
+        player.vehicle = null;
+        player.hp = 0;
+        addFeed(`Strike Jet crashed into ${crashedTarget}!`, 'red');
+        endMatch(false, `Strike Jet crashed into ${crashedTarget}`);
+        return;
+      }
 
       v.yaw = player.yaw;
       v.pitch = player.pitch * 0.7;
