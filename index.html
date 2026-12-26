@@ -25,7 +25,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Jet Breach — Free 3D Sci-Fi Arena Shooter</title>
 <meta name="description" content="Play Jet Breach free in your browser — a fast-paced 3D retro sci-fi arena shooter featuring Tribes-style jetpack skiing, three-faction base warfare, hover-tanks, strike jets, and a shrinking storm.">
 <meta name="keywords" content="Jet Breach, 3D browser game, Three.js shooter, sci-fi arena shooter, jetpack skiing, hover tank game, free online FPS, WebGL game">
@@ -402,6 +402,7 @@
   }
   .modal {
     max-width: 760px; width: 93%; padding: 26px 32px;
+    max-height: 92dvh; overflow-y: auto;
     background: var(--glass-strong);
     border: 1px solid rgba(0, 229, 255, 0.32);
     border-radius: 12px;
@@ -489,6 +490,136 @@
   }
 
   #pause-screen, #end-screen { display: none; }
+
+  /* Mobile Touch Controls (Strictly hidden on desktop — zero desktop impact) */
+  #mobile-controls { display: none; position: fixed; inset: 0; z-index: 19; pointer-events: none; touch-action: none; }
+  body.touch-mode #canvas-wrap { touch-action: none; }
+  body.touch-mode.playing #mobile-controls { display: block; }
+  body.touch-mode #look-pad {
+    position: fixed; top: 0; right: 0; width: 58%; height: 100%;
+    pointer-events: auto; touch-action: none; z-index: 19;
+  }
+  #joy-area {
+    position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom));
+    width: 136px; height: 136px; pointer-events: auto; touch-action: none; z-index: 26;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #joy-base {
+    width: 118px; height: 118px; border-radius: 50%;
+    background: rgba(8, 16, 36, 0.52);
+    border: 2px solid rgba(0, 229, 255, 0.36);
+    box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.14);
+    position: relative;
+  }
+  #joy-knob {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.85), rgba(0, 140, 220, 0.65));
+    border: 2px solid #b5f8ff;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .m-btn {
+    position: fixed; border-radius: 50%; pointer-events: auto; touch-action: none; z-index: 27;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 0.5px;
+    background: rgba(8, 16, 36, 0.68); color: #eef6ff;
+    border: 2px solid rgba(0, 229, 255, 0.48);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s, background 0.1s;
+  }
+  .m-btn.pressed, .m-btn.toggled { transform: scale(0.93); }
+  #m-fire {
+    right: max(20px, env(safe-area-inset-right)); bottom: max(62px, env(safe-area-inset-bottom));
+    width: 78px; height: 78px; font-size: 13px;
+    border-color: var(--red); background: rgba(255, 51, 88, 0.28);
+    box-shadow: 0 0 22px rgba(255, 51, 88, 0.35);
+  }
+  #m-fire.pressed { background: rgba(255, 51, 88, 0.65); }
+  #m-jet {
+    right: max(110px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
+    width: 62px; height: 62px; font-size: 11px;
+    border-color: var(--blue); background: rgba(0, 229, 255, 0.2);
+  }
+  #m-jet.pressed { background: rgba(0, 229, 255, 0.55); color: #04101a; }
+  #m-boost {
+    right: max(110px, env(safe-area-inset-right)); bottom: max(98px, env(safe-area-inset-bottom));
+    width: 56px; height: 56px; font-size: 9px;
+    border-color: var(--amber); color: #ffe5b4; background: rgba(255, 174, 43, 0.18);
+  }
+  #m-boost.pressed { background: rgba(255, 174, 43, 0.55); color: #160d02; }
+  #m-ski {
+    left: max(160px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom));
+    width: 54px; height: 54px; font-size: 10px;
+    border-color: rgba(0, 229, 255, 0.45);
+  }
+  #m-ski.toggled { background: rgba(0, 229, 255, 0.55); color: #04121b; border-color: #fff; box-shadow: 0 0 16px rgba(0,229,255,0.6); }
+  #m-veh {
+    right: max(22px, env(safe-area-inset-right)); bottom: max(154px, env(safe-area-inset-bottom));
+    width: 60px; height: 60px; font-size: 10px;
+    border-color: var(--green); color: #c7ffe6; background: rgba(56, 242, 156, 0.22);
+    display: none;
+  }
+  #m-veh.show { display: flex; }
+  #m-pause {
+    top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left));
+    width: 38px; height: 38px; border-radius: 8px; font-size: 14px;
+    border-color: rgba(130, 210, 255, 0.35);
+  }
+
+  /* Compact Mobile HUD Reflow (Scoped exclusively to body.touch-mode) */
+  body.touch-mode #top-hud { top: 8px; gap: 5px; width: auto; max-width: calc(100vw - 150px); }
+  body.touch-mode .faction-card { min-width: 92px; padding: 5px 7px; gap: 3px; }
+  body.touch-mode .fc-head { font-size: 9px; }
+  body.touch-mode .fc-count { display: none; }
+  body.touch-mode .bldg-pip { font-size: 8px; }
+  body.touch-mode #clock-card { min-width: 84px; padding: 5px 8px; }
+  body.touch-mode #timer-val { font-size: 15px; }
+  body.touch-mode #ring-val, body.touch-mode #diff-pill { font-size: 8px; }
+  body.touch-mode #radar-box { top: 8px; right: 8px; width: 92px; height: 92px; padding: 4px; }
+  body.touch-mode #radar { width: 82px; height: 82px; }
+  body.touch-mode #feed { top: 106px; right: 8px; width: 175px; }
+  body.touch-mode .feed-item { font-size: 9.5px; padding: 3px 6px; }
+  body.touch-mode #vitals {
+    top: 56px; bottom: auto; left: 10px; width: 156px; padding: 7px 9px;
+    pointer-events: auto;
+  }
+  body.touch-mode .meter-row { margin-bottom: 5px; }
+  body.touch-mode .meter-head { font-size: 9px; }
+  body.touch-mode .meter-head strong { font-size: 10px; }
+  body.touch-mode #speed-footer { padding-top: 4px; }
+  body.touch-mode #speed-val { font-size: 15px; }
+  body.touch-mode #ski-pill { display: none; }
+  body.touch-mode #squad-row { margin-top: 5px; padding-top: 5px; font-size: 9px; }
+  body.touch-mode #squad-order-badge { cursor: pointer; padding: 4px 7px; }
+  body.touch-mode #kit-card { display: none; }
+  body.touch-mode #interact-prompt { display: none; }
+  body.touch-mode #shop-bar {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 4px; gap: 4px; pointer-events: auto;
+    max-width: calc(100vw - 360px); flex-wrap: nowrap;
+  }
+  body.touch-mode .slot { width: 64px; padding: 4px 5px; cursor: pointer; }
+  body.touch-mode .slot-desc { display: none; }
+  body.touch-mode .slot-key { width: 15px; height: 15px; font-size: 9px; }
+  body.touch-mode .slot-cost { font-size: 8.5px; }
+  body.touch-mode .slot-name { font-size: 9.5px; }
+  body.touch-mode #m-credits-chip { display: flex; }
+
+  #m-credits-chip {
+    display: none; position: fixed; top: 56px; left: 174px; z-index: 22;
+    padding: 5px 10px; align-items: center; gap: 6px;
+    font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900; color: var(--amber);
+    pointer-events: auto;
+  }
+  @media (max-width: 720px) {
+    body.touch-mode #shop-bar {
+      top: auto; bottom: max(172px, env(safe-area-inset-bottom));
+      left: 50%; max-width: 96vw;
+    }
+  }
   @media (max-width: 820px) {
     .grid-2 { grid-template-columns: 1fr; }
     #top-hud { flex-wrap: wrap; justify-content: center; width: 96%; }
@@ -644,6 +775,21 @@
     <div id="mode-val">Infantry (FPS)</div>
     <div id="hint-val">[M] Sound · [E] Vehicle</div>
   </div>
+  <div id="m-credits-chip" class="panel"><span id="m-credits-val">100</span><span style="font-size:9px;color:var(--muted)">CR</span></div>
+</div>
+
+<!-- Mobile Dual-Thumb Controls (Only shown in body.touch-mode during active match) -->
+<div id="mobile-controls">
+  <div id="look-pad"></div>
+  <button class="m-btn" id="m-pause" aria-label="Pause">❚❚</button>
+  <div id="joy-area">
+    <div id="joy-base"><div id="joy-knob"></div></div>
+  </div>
+  <button class="m-btn" id="m-ski">SKI</button>
+  <button class="m-btn" id="m-boost">BOOST</button>
+  <button class="m-btn" id="m-jet">JET</button>
+  <button class="m-btn" id="m-fire">FIRE</button>
+  <button class="m-btn" id="m-veh">BOARD</button>
 </div>
 
 <!-- Start Screen -->
@@ -1239,6 +1385,26 @@
   let mouseDown = false;
   let isPointerLocked = false;
   let fpRecoil = 0;
+
+  // Mobile Touch State (stays completely inert on desktop!)
+  let touchMode = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const touchMove = { x: 0, y: 0 };
+  let touchFire = false, touchJet = false, touchSki = false;
+  if (touchMode) document.body.classList.add('touch-mode');
+  function enableTouchMode() {
+    if (touchMode) return;
+    touchMode = true;
+    document.body.classList.add('touch-mode');
+  }
+  function resetTouchInputs() {
+    touchMove.x = 0; touchMove.y = 0;
+    touchFire = false; touchJet = false; touchSki = false;
+    const knob = document.getElementById('joy-knob');
+    if (knob) knob.style.transform = 'translate(-50%, -50%)';
+    document.getElementById('m-fire')?.classList.remove('pressed');
+    document.getElementById('m-jet')?.classList.remove('pressed');
+    document.getElementById('m-ski')?.classList.remove('toggled');
+  }
 
   // =========================================================================
   // 7. GEOMETRIC MESH BUILDERS (Higher-Definition Stylized Low-Poly Models)
@@ -2603,7 +2769,7 @@
     if (player.fireCd > 0) player.fireCd -= dt;
     if (player.boostCd > 0) player.boostCd -= dt;
 
-    let fIn = 0, sIn = 0;
+    let fIn = touchMove.y, sIn = touchMove.x;
     if (keys['KeyW'] || keys['ArrowUp']) fIn += 1;
     if (keys['KeyS'] || keys['ArrowDown']) fIn -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) sIn += 1;
@@ -2612,10 +2778,10 @@
     tmpForward.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
     tmpRight.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
     tmpMove.set(0, 0, 0).addScaledVector(tmpForward, fIn).addScaledVector(tmpRight, sIn);
-    if (tmpMove.lengthSq() > 0) tmpMove.normalize();
+    if (tmpMove.lengthSq() > 1) tmpMove.normalize();
 
-    const wantSki = !!(keys['ShiftLeft'] || keys['ShiftRight']);
-    const wantJet = !!keys['Space'];
+    const wantSki = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchSki);
+    const wantJet = !!(keys['Space'] || touchJet);
     const GRAVITY = 28.0;
 
     if (player.mode === 'VEHICLE' && player.vehicle && player.vehicle.type === 'JET') {
@@ -2803,7 +2969,7 @@
     }
 
     let beaming = false;
-    if (mouseDown) beaming = firePlayerWeapon(dt);
+    if (mouseDown || touchFire) beaming = firePlayerWeapon(dt);
     else beamMesh.visible = false;
 
     const skiAudio = (player.skiing && spd3D > 10) ? Math.min(1, (spd3D - 10) / 45) : 0;
@@ -3527,6 +3693,22 @@
       pr.style.opacity = '1';
     } else pr.style.opacity = '0';
 
+    if (touchMode) {
+      document.getElementById('m-credits-val').textContent = player.credits;
+      const mVeh = document.getElementById('m-veh');
+      if (player.mode === 'VEHICLE') {
+        mVeh.classList.add('show');
+        mVeh.textContent = 'EJECT';
+      } else if (nearVeh) {
+        mVeh.classList.add('show');
+        mVeh.textContent = nearVeh.type === 'JET' ? 'FLY' : 'BOARD';
+      } else {
+        mVeh.classList.remove('show');
+      }
+      document.getElementById('m-boost').textContent = player.vehicle?.type === 'JET' ? 'ROCKET' : 'BOOST';
+      document.getElementById('m-ski').textContent = player.vehicle?.type === 'JET' ? 'BURN' : 'SKI';
+    }
+
     updateTargetInfo();
     updateWaypoints();
     drawRadar();
@@ -3535,18 +3717,53 @@
   // =========================================================================
   // 15. LIFECYCLE, INPUTS & MAIN LOOP
   // =========================================================================
+  function triggerSecondaryAction() {
+    if (player.mode === 'VEHICLE' && player.vehicle?.type === 'JET') {
+      const v = player.vehicle;
+      if (v.rocketCd <= 0) {
+        v.rocketCd = 1.15;
+        const dir = getAimDirection();
+        const mL = v.pos.clone().addScaledVector(tmpRight, -2.0).addScaledVector(dir, 2.5);
+        const mR = v.pos.clone().addScaledVector(tmpRight,  2.0).addScaledVector(dir, 2.5);
+        spawnProjectile(mL, dir, 145, 58, 12, 0xffae2b, 'BLUE', true, 'rocket');
+        spawnProjectile(mR, dir, 145, 58, 12, 0xffae2b, 'BLUE', true, 'rocket');
+        sfx.shoot('rocket');
+        screenShake = Math.max(screenShake, 0.14);
+      }
+      return;
+    }
+    if (player.boostCd <= 0 && player.energy >= 22) {
+      player.energy -= 22; player.boostCd = 1.3;
+      const dir = getAimDirection();
+      if (player.mode === 'VEHICLE' && player.vehicle) player.vehicle.vel.addScaledVector(dir, 26);
+      else { player.vel.addScaledVector(dir, 23); player.vel.y += 6.5; player.onGround = false; }
+      sfx.tone(240, 740, 0.15, 'triangle', 0.11);
+    }
+  }
+
+  function pauseMatch() {
+    if (state !== 'PLAYING') return;
+    state = 'PAUSED'; mouseDown = false; resetTouchInputs();
+    sfx.setContinuous(false, 0, false);
+    document.body.classList.remove('playing');
+    document.getElementById('pause-screen').style.display = 'flex';
+  }
+
   function startMatch() {
-    sfx.init(); initMatch(); state = 'PLAYING';
+    sfx.init(); initMatch(); resetTouchInputs(); state = 'PLAYING';
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('end-screen').style.display = 'none';
     document.getElementById('pause-screen').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
-    renderer.domElement.requestPointerLock?.();
+    document.body.classList.add('playing');
+    if (!touchMode) renderer.domElement.requestPointerLock?.();
   }
 
   function endMatch(won, reason) {
     state = 'ENDED';
+    mouseDown = false; resetTouchInputs();
     sfx.setContinuous(false, 0, false);
+    document.body.classList.remove('playing');
     if (document.pointerLockElement) document.exitPointerLock?.();
     document.getElementById('hud').style.display = 'none';
     document.getElementById('waypoints').innerHTML = '';
@@ -3583,15 +3800,15 @@
     if (state === 'PAUSED') {
       state = 'PLAYING';
       document.getElementById('pause-screen').style.display = 'none';
-      renderer.domElement.requestPointerLock?.();
+      document.body.classList.add('playing');
+      if (!touchMode) renderer.domElement.requestPointerLock?.();
     }
   });
 
   document.addEventListener('pointerlockchange', () => {
     isPointerLocked = (document.pointerLockElement === renderer.domElement);
-    if (!isPointerLocked && state === 'PLAYING') {
-      state = 'PAUSED'; mouseDown = false; sfx.setContinuous(false, 0, false);
-      document.getElementById('pause-screen').style.display = 'flex';
+    if (!isPointerLocked && state === 'PLAYING' && !touchMode) {
+      pauseMatch();
     }
   });
 
@@ -3602,38 +3819,195 @@
   });
 
   window.addEventListener('mousedown', (e) => {
-    if (state !== 'PLAYING') return;
+    if (touchMode || state !== 'PLAYING') return;
     if (!isPointerLocked) { renderer.domElement.requestPointerLock?.(); return; }
     if (e.button === 0) mouseDown = true;
-    if (e.button === 2) {
-      // Strike Jet fires Air-to-Ground Splash Rockets!
-      if (player.mode === 'VEHICLE' && player.vehicle?.type === 'JET') {
-        const v = player.vehicle;
-        if (v.rocketCd <= 0) {
-          v.rocketCd = 1.15;
-          const dir = getAimDirection();
-          const mL = v.pos.clone().addScaledVector(tmpRight, -2.0).addScaledVector(dir, 2.5);
-          const mR = v.pos.clone().addScaledVector(tmpRight,  2.0).addScaledVector(dir, 2.5);
-          spawnProjectile(mL, dir, 145, 58, 12, 0xffae2b, 'BLUE', true, 'rocket');
-          spawnProjectile(mR, dir, 145, 58, 12, 0xffae2b, 'BLUE', true, 'rocket');
-          sfx.shoot('rocket');
-          screenShake = Math.max(screenShake, 0.14);
-        }
-        return;
-      }
-      // Infantry / Tank Right-Click: Jet-Boost!
-      if (player.boostCd <= 0 && player.energy >= 22) {
-        player.energy -= 22; player.boostCd = 1.3;
-        const dir = getAimDirection();
-        if (player.mode === 'VEHICLE' && player.vehicle) player.vehicle.vel.addScaledVector(dir, 26);
-        else { player.vel.addScaledVector(dir, 23); player.vel.y += 6.5; player.onGround = false; }
-        sfx.tone(240, 740, 0.15, 'triangle', 0.11);
-      }
-    }
+    if (e.button === 2) triggerSecondaryAction();
   });
 
   window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = false; });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // --- Multi-Touch Mobile Controls (Activated only on touch devices / touch input) ---
+  window.addEventListener('touchstart', () => enableTouchMode(), { once: true, passive: true });
+
+  (() => {
+    const joyArea = document.getElementById('joy-area');
+    const joyKnob = document.getElementById('joy-knob');
+    const lookPad = document.getElementById('look-pad');
+    const btnFire = document.getElementById('m-fire');
+    const btnJet  = document.getElementById('m-jet');
+    const btnSki  = document.getElementById('m-ski');
+    const btnBoost = document.getElementById('m-boost');
+    const btnVeh  = document.getElementById('m-veh');
+    const btnPause = document.getElementById('m-pause');
+
+    let joyId = null, joyCx = 0, joyCy = 0;
+    const JOY_MAX = 46;
+
+    const updateJoy = (tx, ty) => {
+      let dx = tx - joyCx, dy = ty - joyCy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      touchMove.x = Math.abs(dx) < 6 ? 0 : dx / JOY_MAX;
+      touchMove.y = Math.abs(dy) < 6 ? 0 : -dy / JOY_MAX;
+    };
+
+    joyArea.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (joyId !== null) return;
+      const t = e.changedTouches[0];
+      joyId = t.identifier;
+      const r = joyArea.getBoundingClientRect();
+      joyCx = r.left + r.width * 0.5;
+      joyCy = r.top + r.height * 0.5;
+      updateJoy(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyArea.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) updateJoy(t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    const endJoy = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) {
+          joyId = null; touchMove.x = 0; touchMove.y = 0;
+          joyKnob.style.transform = 'translate(-50%, -50%)';
+        }
+      }
+    };
+    joyArea.addEventListener('touchend', endJoy, { passive: false });
+    joyArea.addEventListener('touchcancel', endJoy, { passive: false });
+
+    // Right-half Touch-Look Pad
+    let lookId = null, lookLx = 0, lookLy = 0;
+    lookPad.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      if (lookId !== null) return;
+      const t = e.changedTouches[0];
+      lookId = t.identifier; lookLx = t.clientX; lookLy = t.clientY;
+    }, { passive: false });
+
+    lookPad.addEventListener('touchmove', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          const dx = t.clientX - lookLx, dy = t.clientY - lookLy;
+          lookLx = t.clientX; lookLy = t.clientY;
+          player.yaw -= dx * 0.0056;
+          player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - dy * 0.0046));
+        }
+      }
+    }, { passive: false });
+
+    const endLook = (e) => {
+      for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+    };
+    lookPad.addEventListener('touchend', endLook, { passive: false });
+    lookPad.addEventListener('touchcancel', endLook, { passive: false });
+
+    // FIRE Button — hold to shoot + drag thumb while firing to track moving targets!
+    let fireId = null, fireLx = 0, fireLy = 0;
+    btnFire.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      fireId = t.identifier; fireLx = t.clientX; fireLy = t.clientY;
+      touchFire = true; btnFire.classList.add('pressed');
+    }, { passive: false });
+
+    btnFire.addEventListener('touchmove', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === fireId) {
+          const dx = t.clientX - fireLx, dy = t.clientY - fireLy;
+          fireLx = t.clientX; fireLy = t.clientY;
+          player.yaw -= dx * 0.0048;
+          player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - dy * 0.004));
+        }
+      }
+    }, { passive: false });
+
+    const endFire = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === fireId) {
+          fireId = null; touchFire = false; btnFire.classList.remove('pressed');
+        }
+      }
+    };
+    btnFire.addEventListener('touchend', endFire, { passive: false });
+    btnFire.addEventListener('touchcancel', endFire, { passive: false });
+
+    // JETPACK (Hold)
+    let jetId = null;
+    btnJet.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      jetId = e.changedTouches[0].identifier;
+      touchJet = true; btnJet.classList.add('pressed');
+    }, { passive: false });
+    const endJet = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === jetId) { jetId = null; touchJet = false; btnJet.classList.remove('pressed'); }
+      }
+    };
+    btnJet.addEventListener('touchend', endJet, { passive: false });
+    btnJet.addEventListener('touchcancel', endJet, { passive: false });
+
+    // SKI / AFTERBURNER (Toggle)
+    btnSki.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      touchSki = !touchSki;
+      btnSki.classList.toggle('toggled', touchSki);
+    }, { passive: false });
+
+    // BOOST / ROCKET (Tap)
+    btnBoost.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      btnBoost.classList.add('pressed');
+      triggerSecondaryAction();
+    }, { passive: false });
+    btnBoost.addEventListener('touchend', () => btnBoost.classList.remove('pressed'), { passive: true });
+
+    // BOARD / EJECT VEHICLE (Tap)
+    btnVeh.addEventListener('touchstart', (e) => {
+      if (state !== 'PLAYING') return;
+      e.preventDefault();
+      tryToggleVehicle();
+    }, { passive: false });
+
+    // PAUSE (Tap)
+    btnPause.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      pauseMatch();
+    }, { passive: false });
+
+    // Tappable Loadout Slots (1-5) & Squad Order Badge in Touch Mode
+    const bindTap = (id, fn) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('touchstart', (e) => {
+        if (!touchMode || state !== 'PLAYING') return;
+        e.preventDefault(); e.stopPropagation();
+        fn();
+      }, { passive: false });
+    };
+    bindTap('slot-1', () => selectOrBuyClass('SNIPER'));
+    bindTap('slot-2', () => selectOrBuyClass('ENGINEER'));
+    bindTap('slot-3', () => selectOrBuyClass('HEAVY'));
+    bindTap('slot-4', () => buyVehicleDrop('TANK'));
+    bindTap('slot-5', () => buyVehicleDrop('JET'));
+    bindTap('squad-order-badge', () => cycleSquadOrder());
+  })();
 
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
